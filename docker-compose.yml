@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: admin_postgres
+    environment:
+      POSTGRES_DB: admin_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - admin_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  admin_postgres_data:

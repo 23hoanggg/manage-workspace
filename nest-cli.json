@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/admin-be/src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "builder": "rspack",
+    "tsConfigPath": "apps/admin-be/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/admin-be",
+  "projects": {
+    "admin-be": {
+      "type": "application",
+      "root": "apps/admin-be",
+      "entryFile": "main",
+      "sourceRoot": "apps/admin-be/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/admin-be/tsconfig.app.json"
+      }
+    },
+    "pdf-service": {
+      "type": "application",
+      "root": "apps/pdf-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/pdf-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/pdf-service/tsconfig.app.json"
+      }
+    }
+  }
+}
