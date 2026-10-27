@@ -23,7 +23,6 @@ model Job {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // id của user bên auth-service (khác database nên không dùng quan hệ/khóa ngoại)
   createdById String?
 
   shelves Shelf[]
