@@ -17,7 +17,20 @@ export class PdfController {
   constructor(@InjectQueue('pdf_queue') private readonly pdfQueue: Queue) {}
 
   @Post('to-images')
-  @UseInterceptors(FilesInterceptor('files', 10, { dest: 'storage/uploads' }))
+  @UseInterceptors(
+    FilesInterceptor('files', 10, {
+      dest: 'storage/uploads',
+      fileFilter: (_req, file, cb) => {
+        if (file.mimetype !== 'application/pdf') {
+          return cb(
+            new BadRequestException(`${file.originalname} is not PDF`),
+            false,
+          );
+        }
+        cb(null, true);
+      },
+    }),
+  )
   async convertToImages(@UploadedFiles() files: Express.Multer.File[]) {
     if (!files?.length) throw new BadRequestException('khong co file');
 

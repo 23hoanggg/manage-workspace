@@ -14,7 +14,10 @@ import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
         host: 'localhost',
         port: 6379,
       },
-      defaultJobOptions: { attempts: 3 },
+      defaultJobOptions: {
+        attempts: 3,
+        backoff: { type: 'fixed', delay: 2000 },
+      },
     }),
     BullModule.registerQueue({ name: 'pdf_queue' }),
     BullBoardModule.forRoot({

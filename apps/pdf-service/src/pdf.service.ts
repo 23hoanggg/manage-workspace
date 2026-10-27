@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { nanoid } from 'nanoid';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -16,7 +16,7 @@ export interface PageImage {
 export class PdfService {
   async convertPdfToImages(buffer: Buffer, scale = 1.5) {
     if (!buffer || buffer.length === 0) {
-      throw new BadRequestException('file PDF khong hop le | trong !');
+      throw new Error('file PDF khong hop le | trong !');
     }
 
     const jobId = nanoid(5);
@@ -42,9 +42,7 @@ export class PdfService {
       }
     } catch (error) {
       await rm(outputDir, { recursive: true, force: true });
-      throw new BadRequestException(
-        `loi extract PDF: ${(error as Error).message}`,
-      );
+      throw new Error(`loi extract PDF: ${(error as Error).message}`);
     } finally {
       await document?.destroy();
     }
