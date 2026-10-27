@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  status      JobStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // id của user bên auth-service (khác database nên không dùng quan hệ/khóa ngoại)
+  createdById String?
+
+  shelves Shelf[]
+
+  @@index([createdById])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ShelfStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Shelf {
+  id     String      @id @default(cuid())
+  name   String
+  status ShelfStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  images ShelfImage[]
+
+  @@index([jobId])
+}
+
+model ShelfImage {
+  id           String   @id @default(cuid())
+  storageKey   String   @unique
+  originalName String?
+  mimeType     String
+  width        Int
+  height       Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  shelfId String
+  shelf   Shelf  @relation(fields: [shelfId], references: [id], onDelete: Cascade)
+
+  items ShelfItem[]
+
+  @@index([shelfId])
+}
+
+model ShelfItem {
+  id                String  @id @default(cuid())
+  name              String
+  shelfDigit        String?
+  imgCropStorageKey String?
+
+  productId       String?
+  polygon         Json?
+  originalPolygon Json?
+  bbox            Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shelfImageId String
+  shelfImage   ShelfImage @relation(fields: [shelfImageId], references: [id], onDelete: Cascade)
+
+  @@index([shelfImageId])
+  @@index([shelfDigit])
+}
