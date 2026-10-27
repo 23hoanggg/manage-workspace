@@ -3,8 +3,9 @@
   "compilerOptions": {
     "declaration": false,
     "rootDir": "../..",
-    "outDir": "../../dist/apps/pdf-service"
+    "outDir": "../../dist/apps/pdf-service",
+    "types": ["vitest/globals", "node", "multer"]
   },
-  "include": ["src/**/*"],
+  "include": ["src/main.ts"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }
