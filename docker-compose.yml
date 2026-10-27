@@ -1,25 +1,26 @@
-version: '3.8'
-
 services:
+  # 1 Postgres chứa 2 database: auth_db (auth-service), image_db (image-service)
+  # auth_db được Prisma tự tạo khi chạy `pnpm db:migrate:auth`
   postgres:
     image: postgres:15
-    container_name: admin_postgres
+    container_name: manage_postgres
     environment:
-      POSTGRES_DB: admin_db
+      POSTGRES_DB: image_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5435:5432"
+      - '5435:5432'
     volumes:
       - admin_postgres_data:/var/lib/postgresql/data
     restart: always
 
+  # Queue (BullMQ) của pdf-service
   redis:
     image: redis:7-alpine
     container_name: manage_redis
     restart: always
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
 

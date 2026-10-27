@@ -25,10 +25,10 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/manage-workspace/tsconfig.app.json"
+      "path": "./apps/auth-service/tsconfig.app.json"
     },
     {
-      "path": "./apps/admin-be/tsconfig.app.json"
+      "path": "./apps/image-service/tsconfig.app.json"
     },
     {
       "path": "./apps/pdf-service/tsconfig.app.json"

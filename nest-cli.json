@@ -1,22 +1,31 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "apps/admin-be/src",
+  "sourceRoot": "apps/image-service/src",
   "compilerOptions": {
     "deleteOutDir": true,
     "builder": "rspack",
-    "tsConfigPath": "apps/admin-be/tsconfig.app.json"
+    "tsConfigPath": "apps/image-service/tsconfig.app.json"
   },
   "monorepo": true,
-  "root": "apps/admin-be",
+  "root": "apps/image-service",
   "projects": {
-    "admin-be": {
+    "auth-service": {
       "type": "application",
-      "root": "apps/admin-be",
+      "root": "apps/auth-service",
       "entryFile": "main",
-      "sourceRoot": "apps/admin-be/src",
+      "sourceRoot": "apps/auth-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/admin-be/tsconfig.app.json"
+        "tsConfigPath": "apps/auth-service/tsconfig.app.json"
+      }
+    },
+    "image-service": {
+      "type": "application",
+      "root": "apps/image-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/image-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/image-service/tsconfig.app.json"
       }
     },
     "pdf-service": {

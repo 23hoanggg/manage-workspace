@@ -32,4 +32,4 @@ import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
   controllers: [PdfController],
   providers: [PdfService, PdfProcessor],
 })
-export class PdfServiceModule {}
+export class PdfModule {}
