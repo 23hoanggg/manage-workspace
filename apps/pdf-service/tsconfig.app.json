@@ -6,6 +6,6 @@
     "outDir": "../../dist/apps/pdf-service",
     "types": ["vitest/globals", "node", "multer"]
   },
-  "include": ["src/main.ts"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }

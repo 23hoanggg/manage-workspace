@@ -14,7 +14,7 @@ export interface PageImage {
 
 @Injectable()
 export class PdfService {
-  async convertPdfToImages(buffer: Buffer, scale = 1.5) {
+  async convertPdfToImages(buffer: Buffer, scale = 2) {
     if (!buffer || buffer.length === 0) {
       throw new Error('file PDF khong hop le | trong !');
     }

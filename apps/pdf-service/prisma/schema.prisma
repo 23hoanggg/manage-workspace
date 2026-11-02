@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ConversionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// file upload
+model PdfConversion {
+  id           String           @id @default(cuid())
+  originalName String
+  filePath     String
+  status       ConversionStatus @default(PENDING)
+  totalPages   Int?
+  error        String?
+  createdById  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pages PdfPage[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+// 1 page pdf
+model PdfPage {
+  id         String @id @default(cuid())
+  pageNumber Int
+  url        String
+  size       Int
+
+  conversionId String
+  conversion   PdfConversion @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+
+  @@unique([conversionId, pageNumber])
+}

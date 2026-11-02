@@ -1,5 +1,3 @@
-// Cấu hình Prisma CLI (migrate, generate, seed) cho auth-service.
-// Các đường dẫn tính từ thư mục chứa file này.
 import { config } from 'dotenv';
 import { defineConfig, env } from 'prisma/config';
 

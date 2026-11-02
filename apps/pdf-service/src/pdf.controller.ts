@@ -11,12 +11,20 @@ import {
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { PrismaService } from './database/prisma.service.js';
+import { Roles } from './auth/roles.decorator.js';
+import { CurrentUser } from './auth/user.decorator.js';
+import type { User } from '../../proto/generated/auth.js';
 
 @Controller('pdf')
 export class PdfController {
-  constructor(@InjectQueue('pdf_queue') private readonly pdfQueue: Queue) {}
+  constructor(
+    @InjectQueue('pdf_queue') private readonly pdfQueue: Queue,
+    private readonly prisma: PrismaService,
+  ) {}
 
   @Post('to-images')
+  @Roles(['admin'])
   @UseInterceptors(
     FilesInterceptor('files', 10, {
       dest: 'storage/uploads',
@@ -31,28 +39,49 @@ export class PdfController {
       },
     }),
   )
-  async convertToImages(@UploadedFiles() files: Express.Multer.File[]) {
+  async convertToImages(
+    @UploadedFiles() files: Express.Multer.File[],
+    @CurrentUser() user: User,
+  ) {
     if (!files?.length) throw new BadRequestException('khong co file');
 
-    const jobs = await this.pdfQueue.addBulk(
-      files.map((file) => ({
+    const conversions = await Promise.all(
+      files.map((file) =>
+        this.prisma.pdfConversion.create({
+          data: {
+            originalName: file.originalname,
+            filePath: file.path,
+            createdById: user.id,
+          },
+        }),
+      ),
+    );
+
+    await this.pdfQueue.addBulk(
+      conversions.map((conversion) => ({
         name: 'process-pdf',
-        data: { filePath: file.path },
+        data: { conversionId: conversion.id },
+        opts: { jobId: conversion.id },
       })),
     );
-    return { jobIds: jobs.map((job) => job.id) };
+
+    return { ids: conversions.map((conversion) => conversion.id) };
   }
 
-  // get state job
-  @Get('jobs/:id')
-  async getJob(@Param('id') id: string) {
-    const job = await this.pdfQueue.getJob(id);
-    if (!job) throw new NotFoundException();
+  @Get()
+  findAll() {
+    return this.prisma.pdfConversion.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 
-    return {
-      state: await job.getState(),
-      result: job.returnvalue,
-      error: job.failedReason,
-    };
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    const conversion = await this.prisma.pdfConversion.findUnique({
+      where: { id },
+      include: { pages: { orderBy: { pageNumber: 'asc' } } },
+    });
+    if (!conversion) throw new NotFoundException();
+    return conversion;
   }
 }

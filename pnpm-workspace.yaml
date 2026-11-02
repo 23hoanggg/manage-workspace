@@ -1,5 +1,7 @@
 allowBuilds:
+  '@bufbuild/buf': false
   '@prisma/engines': false
   esbuild: false
   msgpackr-extract: true
   prisma: false
+  protobufjs: false
