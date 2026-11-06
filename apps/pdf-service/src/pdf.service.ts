@@ -1,56 +1,109 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Injectable } from '@nestjs/common';
-import { nanoid } from 'nanoid';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { pdf } from 'pdf-to-img';
+import { InjectQueue } from '@nestjs/bullmq';
+import { RpcException } from '@nestjs/microservices';
+import { status } from '@grpc/grpc-js';
+import { Queue } from 'bullmq';
+import type {
+  Conversion,
+  CreateConversionsResponse,
+  ListConversionsResponse,
+  UploadedFile,
+} from '../../../proto/generated/pdf.js';
+import { PrismaService } from './database/prisma.service.js';
 
-const OUTPUT_ROOT = resolve('storage/pdf-images');
+const UPLOAD_DIR = 'storage/uploads';
 
-export interface PageImage {
-  page: number;
-  url: string;
-  size: number;
+type ConversionRow = {
+  id: string;
+  originalName: string;
+  status: string;
+  totalPages: number | null;
+  error: string | null;
+  createdById: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+function toConversion(
+  row: ConversionRow,
+  pages: Conversion['pages'] = [],
+): Conversion {
+  return {
+    id: row.id,
+    originalName: row.originalName,
+    status: row.status,
+    totalPages: row.totalPages ?? undefined,
+    error: row.error ?? undefined,
+    createdById: row.createdById ?? undefined,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    pages,
+  };
 }
 
 @Injectable()
 export class PdfService {
-  async convertPdfToImages(buffer: Buffer, scale = 2) {
-    if (!buffer || buffer.length === 0) {
-      throw new Error('file PDF khong hop le | trong !');
-    }
+  constructor(
+    @InjectQueue('pdf_queue') private readonly pdfQueue: Queue,
+    private readonly prisma: PrismaService,
+  ) {}
 
-    const jobId = nanoid(5);
-    const outputDir = join(OUTPUT_ROOT, jobId);
-    const pages: PageImage[] = [];
-    let document: Awaited<ReturnType<typeof pdf>> | undefined;
+  async create(
+    files: UploadedFile[],
+    createdById?: string,
+  ): Promise<CreateConversionsResponse> {
+    await mkdir(UPLOAD_DIR, { recursive: true });
 
-    try {
-      await mkdir(outputDir, { recursive: true });
-      document = await pdf(buffer, { scale, format: 'jpeg' });
+    const conversions = await Promise.all(
+      files.map(async (file) => {
+        const filePath = join(UPLOAD_DIR, randomUUID());
+        await writeFile(filePath, file.content);
 
-      let pageNumber = 1;
-      for await (const image of document) {
-        const fileName = `page-${pageNumber}.jpg`;
-        await writeFile(join(outputDir, fileName), image);
-
-        pages.push({
-          page: pageNumber,
-          url: `/storage/pdf-images/${jobId}/${fileName}`,
-          size: image.length,
+        return this.prisma.pdfConversion.create({
+          data: { originalName: file.originalName, filePath, createdById },
         });
-        pageNumber++;
-      }
-    } catch (error) {
-      await rm(outputDir, { recursive: true, force: true });
-      throw new Error(`loi extract PDF: ${(error as Error).message}`);
-    } finally {
-      await document?.destroy();
-    }
+      }),
+    );
 
-    return {
-      jobId,
-      totalPages: pages.length,
-      pages,
-    };
+    await this.pdfQueue.addBulk(
+      conversions.map((conversion) => ({
+        name: 'process-pdf',
+        data: { conversionId: conversion.id },
+        opts: { jobId: conversion.id },
+      })),
+    );
+
+    return { ids: conversions.map((conversion) => conversion.id) };
+  }
+
+  async findAll(): Promise<ListConversionsResponse> {
+    const rows = await this.prisma.pdfConversion.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+    return { conversions: rows.map((row) => toConversion(row)) };
+  }
+
+  async findOne(id: string): Promise<Conversion> {
+    const row = await this.prisma.pdfConversion.findUnique({
+      where: { id },
+      include: { pages: { orderBy: { pageNumber: 'asc' } } },
+    });
+    if (!row) {
+      throw new RpcException({
+        code: status.NOT_FOUND,
+        message: 'Conversion not found',
+      });
+    }
+    return toConversion(
+      row,
+      row.pages.map((page) => ({
+        pageNumber: page.pageNumber,
+        url: page.url,
+        size: page.size,
+      })),
+    );
   }
 }

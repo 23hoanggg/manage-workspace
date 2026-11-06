@@ -1,17 +1,13 @@
 import { Module } from '@nestjs/common';
-import { PdfService } from './pdf.service.js';
-import { PdfController } from './pdf.controller.js';
 import { BullModule } from '@nestjs/bullmq';
+import { PdfService } from './pdf.service.js';
+import { PdfConverterService } from './pdf-converter.service.js';
+import { PdfController } from './pdf.controller.js';
 import { PdfProcessor } from './pdf.processor.js';
-import { BullBoardModule } from '@bull-board/nestjs';
-import { ExpressAdapter } from '@bull-board/express';
-import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { PrismaModule } from './database/prisma.module.js';
-import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
-    AuthModule,
     PrismaModule,
     BullModule.forRoot({
       connection: {
@@ -24,16 +20,8 @@ import { AuthModule } from './auth/auth.module.js';
       },
     }),
     BullModule.registerQueue({ name: 'pdf_queue' }),
-    BullBoardModule.forRoot({
-      route: '/admin/queues',
-      adapter: ExpressAdapter,
-    }),
-    BullBoardModule.forFeature({
-      name: 'pdf_queue',
-      adapter: BullMQAdapter,
-    }),
   ],
   controllers: [PdfController],
-  providers: [PdfService, PdfProcessor],
+  providers: [PdfService, PdfConverterService, PdfProcessor],
 })
 export class PdfModule {}

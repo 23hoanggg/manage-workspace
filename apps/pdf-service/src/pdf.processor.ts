@@ -1,7 +1,7 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job, UnrecoverableError } from 'bullmq';
 import { readFile } from 'node:fs/promises';
-import { PdfService } from './pdf.service.js';
+import { PdfConverterService } from './pdf-converter.service.js';
 import { PrismaService } from './database/prisma.service.js';
 
 type PdfJob = Job<{ conversionId: string }>;
@@ -9,7 +9,7 @@ type PdfJob = Job<{ conversionId: string }>;
 @Processor('pdf_queue', { concurrency: 3 })
 export class PdfProcessor extends WorkerHost {
   constructor(
-    private readonly pdfService: PdfService,
+    private readonly pdfConverter: PdfConverterService,
     private readonly prisma: PrismaService,
   ) {
     super();
@@ -18,14 +18,17 @@ export class PdfProcessor extends WorkerHost {
   async process(job: PdfJob) {
     const conversion = await this.prisma.pdfConversion.update({
       where: { id: job.data.conversionId },
-      data: { status: 'PROCESSING' },
+      data: { status: 'PROCESSING', error: null },
     });
 
     const buffer = await readFile(conversion.filePath);
 
-    let result: Awaited<ReturnType<PdfService['convertPdfToImages']>>;
+    let result: Awaited<ReturnType<PdfConverterService['convertPdfToImages']>>;
     try {
-      result = await this.pdfService.convertPdfToImages(buffer);
+      result = await this.pdfConverter.convertPdfToImages(
+        buffer,
+        conversion.id,
+      );
     } catch (error) {
       throw new UnrecoverableError((error as Error).message);
     }
@@ -36,6 +39,7 @@ export class PdfProcessor extends WorkerHost {
         status: 'COMPLETED',
         totalPages: result.totalPages,
         pages: {
+          deleteMany: {},
           create: result.pages.map((page) => ({
             pageNumber: page.page,
             url: page.url,
@@ -63,5 +67,16 @@ export class PdfProcessor extends WorkerHost {
     console.log(
       `job failed ${job.id} (times: ${job.attemptsMade}): ${error.message}`,
     );
+
+    // Còn lượt thử lại thì chờ BullMQ chạy lại, hết lượt mới ghi FAILED
+    const noMoreRetry =
+      error instanceof UnrecoverableError ||
+      job.attemptsMade >= (job.opts.attempts ?? 1);
+    if (!noMoreRetry) return;
+
+    await this.prisma.pdfConversion.update({
+      where: { id: job.data.conversionId },
+      data: { status: 'FAILED', error: error.message },
+    });
   }
 }

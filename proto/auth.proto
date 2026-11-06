@@ -20,4 +20,5 @@ message User {
   string username = 2;
   string role = 3;
   bool banned = 4;
+  bool is_anonymous = 5;
 }

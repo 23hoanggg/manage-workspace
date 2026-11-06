@@ -4,7 +4,7 @@
     "declaration": false,
     "rootDir": "../..",
     "outDir": "../../dist/apps/pdf-service",
-    "types": ["vitest/globals", "node", "multer"]
+    "types": ["vitest/globals", "node"]
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]

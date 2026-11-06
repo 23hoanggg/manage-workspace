@@ -1,12 +1,17 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import {
+  type ListShelvesRequest,
+  type ShelfServiceController,
+  ShelfServiceControllerMethods,
+} from '../../../../proto/generated/image.js';
 import { ShelvesService } from './shelves.service.js';
 
-@Controller('jobs/:jobId/shelves')
-export class ShelvesController {
+@Controller()
+@ShelfServiceControllerMethods()
+export class ShelvesController implements ShelfServiceController {
   constructor(private readonly shelvesService: ShelvesService) {}
 
-  @Get()
-  findByJobId(@Param('jobId') jobId: string) {
-    return this.shelvesService.findByJobId(jobId);
+  listShelves(request: ListShelvesRequest) {
+    return this.shelvesService.findByJobId(request.jobId);
   }
 }

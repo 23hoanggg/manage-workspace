@@ -1,51 +1,44 @@
+import { Controller } from '@nestjs/common';
+import type { Metadata } from '@grpc/grpc-js';
 import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
+  type CreateJobRequest,
+  type JobIdRequest,
+  type JobServiceController,
+  JobServiceControllerMethods,
+  type UpdateItemRequest,
+} from '../../../../proto/generated/image.js';
 import { JobsService } from './jobs.service.js';
-import { CreateJobDto } from './dto/create-job.dto.js';
-import { UpdateItemDto } from './dto/update-job.dto.js';
 
-@Controller('jobs')
-export class JobsController {
+// [Bước 4] Nhận cuộc gọi gRPC từ gateway (thay cho @Get/@Post trước đây)
+// Mỗi hàm = 1 rpc trong service JobService (proto/image.proto)
+// Không kiểm tra đăng nhập/role: gateway đã làm ở bước 1, 2
+@Controller()
+@JobServiceControllerMethods()
+export class JobsController implements JobServiceController {
   constructor(private readonly jobsService: JobsService) {}
 
-  @Get()
-  findAll() {
+  listJobs() {
     return this.jobsService.findAll();
   }
 
-  @Post()
-  create(@Body() dto: CreateJobDto) {
-    return this.jobsService.create(dto);
+  createJob(request: CreateJobRequest, metadata: Metadata) {
+    const userId = metadata.get('user-id')[0] as string; // ai tạo job (gateway gửi kèm)
+    return this.jobsService.create(request, userId);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.jobsService.findOne(id);
+  getJob(request: JobIdRequest) {
+    return this.jobsService.findOne(request.id);
   }
 
-  @Get(':id/editor')
-  getEditorData(@Param('id') id: string) {
-    return this.jobsService.getEditorData(id);
+  getEditorData(request: JobIdRequest) {
+    return this.jobsService.getEditorData(request.id);
   }
 
-  @Patch(':id/items/:itemId')
-  updateItem(
-    @Param('id') id: string,
-    @Param('itemId') itemId: string,
-    @Body() dto: UpdateItemDto,
-  ) {
-    return this.jobsService.updateItem(id, itemId, dto);
+  updateItem(request: UpdateItemRequest) {
+    return this.jobsService.updateItem(request);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.jobsService.remove(id);
+  deleteJob(request: JobIdRequest) {
+    return this.jobsService.remove(request.id);
   }
 }

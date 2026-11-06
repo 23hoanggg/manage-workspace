@@ -9,8 +9,12 @@ import {
   Length,
   ValidateNested,
 } from 'class-validator';
+import type {
+  Point,
+  UpdateItemRequest,
+} from '../../../../../proto/generated/image.js';
 
-class PointDto {
+class PointDto implements Point {
   @IsNumber()
   x!: number;
 
@@ -18,7 +22,7 @@ class PointDto {
   y!: number;
 }
 
-export class UpdateItemDto {
+export class UpdateItemDto implements Partial<UpdateItemRequest> {
   @IsOptional()
   @IsString()
   @Length(1, 255)
@@ -27,7 +31,7 @@ export class UpdateItemDto {
   @IsOptional()
   @IsString()
   @Length(0, 50)
-  shelf_digit?: string;
+  shelfDigit?: string;
 
   @IsOptional()
   @IsArray()

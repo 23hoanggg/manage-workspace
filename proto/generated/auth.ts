@@ -5,6 +5,7 @@
 // source: auth.proto
 
 /* eslint-disable */
+import type { Metadata } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
@@ -26,17 +27,19 @@ export interface User {
   username: string;
   role: string;
   banned: boolean;
+  isAnonymous: boolean;
 }
 
 export const AUTH_PACKAGE_NAME = "auth";
 
 export interface AuthServiceClient {
-  validateSession(request: ValidateSessionRequest): Observable<ValidateSessionResponse>;
+  validateSession(request: ValidateSessionRequest, metadata?: Metadata): Observable<ValidateSessionResponse>;
 }
 
 export interface AuthServiceController {
   validateSession(
     request: ValidateSessionRequest,
+    metadata?: Metadata,
   ): Promise<ValidateSessionResponse> | Observable<ValidateSessionResponse> | ValidateSessionResponse;
 }
 

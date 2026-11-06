@@ -25,6 +25,9 @@
   "files": [],
   "references": [
     {
+      "path": "./apps/gateway/tsconfig.app.json"
+    },
+    {
       "path": "./apps/auth-service/tsconfig.app.json"
     },
     {

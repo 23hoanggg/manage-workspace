@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ValidateSessionResponse } from '../../../proto/generated/auth.js';
+import type { ValidateSessionResponse } from '../../../../proto/generated/auth.js';
 import { auth } from '../auth/auth.js';
 
 @Injectable()
@@ -18,6 +18,7 @@ export class AuthGrpcService {
         username: session.user.username ?? '',
         role: session.user.role ?? 'user',
         banned: session.user.banned ?? false,
+        isAnonymous: session.user.isAnonymous ?? false,
       },
     };
   }

@@ -1,11 +1,12 @@
-# Sinh code TypeScript từ apps/proto/*.proto → chạy: pnpm proto:gen
+# pnpm proto:gen
 version: v2
 inputs:
-  - directory: apps/proto
+  - directory: proto
 plugins:
   - local: protoc-gen-ts_proto
-    out: apps/proto/generated
+    out: proto/generated
     opt:
       - nestJs=true
+      - addGrpcMetadata=true
       - importSuffix=.js
       - useOptionals=messages

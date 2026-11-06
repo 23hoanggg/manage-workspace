@@ -3,7 +3,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin, anonymous, username } from 'better-auth/plugins';
 import { prisma } from '../database/prisma.service.js';
 
-const webUrl = process.env.WEB_URL || 'http://localhost:5173';
+const webUrl = process.env.WEB_URL || 'http://localhost:3000';
 export const auth: any = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
@@ -17,7 +17,7 @@ export const auth: any = betterAuth({
   },
   trustedOrigins: [webUrl],
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:8080',
   advanced: {
     defaultCookieAttributes: {
       sameSite: 'Lax',

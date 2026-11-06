@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package image;
+
+service JobService {
+  rpc ListJobs(Empty) returns (ListJobsResponse);
+  rpc CreateJob(CreateJobRequest) returns (Job);
+  rpc GetJob(JobIdRequest) returns (Job);
+  rpc GetEditorData(JobIdRequest) returns (EditorData);
+  rpc UpdateItem(UpdateItemRequest) returns (EditorItem);
+  rpc DeleteJob(JobIdRequest) returns (DeleteJobResponse);
+}
+
+service ShelfService {
+  rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse);
+}
+
+service ProductService {
+  rpc ListProducts(Empty) returns (ListProductsResponse);
+}
+
+message Empty {}
+
+message Job {
+  string id = 1;
+  string name = 2;
+  optional string description = 3;
+  string status = 4; // PENDING | PROCESSING | COMPLETED | FAILED
+  string created_at = 5;
+  string updated_at = 6;
+  int32 shelf_count = 7;
+}
+
+message ListJobsResponse {
+  repeated Job jobs = 1;
+}
+
+message CreateJobRequest {
+  string name = 1;
+  optional string description = 2;
+}
+
+message JobIdRequest {
+  string id = 1;
+}
+
+// shelf
+message Shelf {
+  string id = 1;
+  string name = 2;
+  string status = 3;
+  string job_id = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+message ListShelvesRequest {
+  string job_id = 1;
+}
+
+message ListShelvesResponse {
+  repeated Shelf shelves = 1;
+}
+
+message DeleteJobResponse {
+  string id = 1;
+  string message = 2;
+}
+
+// item editor
+//
+message Point {
+  double x = 1;
+  double y = 2;
+}
+
+message EditorImage {
+  string storage_key = 1;
+  int32 width = 2;
+  int32 height = 3;
+}
+
+message EditorItem {
+  string id = 1;
+  string name = 2;
+  string shelf_digit = 3;
+  repeated double bbox = 4;
+  repeated Point polygon = 5;
+}
+
+message EditorData {
+  EditorImage image = 1;
+  repeated EditorItem items = 2;
+}
+
+message UpdateItemRequest {
+  string job_id = 1;
+  string item_id = 2;
+  optional string name = 3;
+  optional string shelf_digit = 4;
+  repeated Point polygon = 5;
+}
+
+// product
+
+message Product {
+  string key = 1;
+  optional int32 no = 2;
+  string name = 3;
+}
+
+message ListProductsResponse {
+  repeated Product products = 1;
+}

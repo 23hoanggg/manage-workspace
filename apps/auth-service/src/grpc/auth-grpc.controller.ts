@@ -3,7 +3,7 @@ import {
   type AuthServiceController,
   AuthServiceControllerMethods,
   type ValidateSessionRequest,
-} from '../../../proto/generated/auth.js';
+} from '../../../../proto/generated/auth.js';
 import { AuthGrpcService } from './auth-grpc.service.js';
 
 @Controller()

@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package pdf;
+
+service PdfService {
+  rpc CreateConversions(CreateConversionsRequest) returns (CreateConversionsResponse);
+  rpc ListConversions(Empty) returns (ListConversionsResponse);
+  rpc GetConversion(GetConversionRequest) returns (Conversion);
+}
+
+message Empty {}
+
+message UploadedFile {
+  string original_name = 1;
+  bytes content = 2;
+}
+
+message CreateConversionsRequest {
+  repeated UploadedFile files = 1;
+}
+
+message CreateConversionsResponse {
+  repeated string ids = 1;
+}
+
+message Page {
+  int32 page_number = 1;
+  string url = 2;
+  int32 size = 3;
+}
+
+message Conversion {
+  string id = 1;
+  string original_name = 2;
+  string status = 3;
+  optional int32 total_pages = 4;
+  optional string error = 5;
+  optional string created_by_id = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  repeated Page pages = 9;
+}
+
+message ListConversionsResponse {
+  repeated Conversion conversions = 1;
+}
+
+message GetConversionRequest {
+  string id = 1;
+}
