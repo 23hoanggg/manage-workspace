@@ -68,7 +68,6 @@ export class PdfProcessor extends WorkerHost {
       `job failed ${job.id} (times: ${job.attemptsMade}): ${error.message}`,
     );
 
-    // Còn lượt thử lại thì chờ BullMQ chạy lại, hết lượt mới ghi FAILED
     const noMoreRetry =
       error instanceof UnrecoverableError ||
       job.attemptsMade >= (job.opts.attempts ?? 1);

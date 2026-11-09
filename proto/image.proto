@@ -19,7 +19,8 @@ service ProductService {
   rpc ListProducts(Empty) returns (ListProductsResponse);
 }
 
-message Empty {}
+message Empty {
+}
 
 message Job {
   string id = 1;
@@ -68,7 +69,6 @@ message DeleteJobResponse {
 }
 
 // item editor
-//
 message Point {
   double x = 1;
   double y = 2;
