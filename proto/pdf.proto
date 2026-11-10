@@ -12,6 +12,14 @@ service PdfService {
 
 message Empty {}
 
+// Trạng thái của 1 file PDF (FE nhận dạng chuỗi, vd. "COMPLETED")
+enum ConversionStatus {
+  PENDING = 0;
+  PROCESSING = 1;
+  COMPLETED = 2;
+  FAILED = 3;
+}
+
 message UploadedFile {
   string original_name = 1;
   bytes content = 2;
@@ -34,7 +42,7 @@ message Page {
 message Conversion {
   string id = 1;
   string original_name = 2;
-  string status = 3;
+  ConversionStatus status = 3;
   optional int32 total_pages = 4;
   optional string error = 5;
   optional string created_by_id = 6;
@@ -46,7 +54,7 @@ message Conversion {
 message ListConversionsRequest {
   int32 page = 1;
   int32 page_size = 2;
-  optional string status = 3;
+  optional ConversionStatus status = 3;
   optional string search = 4;
 }
 

@@ -13,7 +13,7 @@ import { PdfController } from './pdf.controller.js';
           package: 'pdf',
           protoPath: join(process.cwd(), 'proto/pdf.proto'),
           url: process.env.PDF_GRPC_URL ?? 'localhost:50053',
-          loader: { arrays: true, defaults: true },
+          loader: { arrays: true, defaults: true, enums: String },
         },
       },
     ]),

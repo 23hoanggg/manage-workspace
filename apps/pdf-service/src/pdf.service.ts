@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { RpcException } from '@nestjs/microservices';
-import { status as status_ } from '@grpc/grpc-js';
+import { status } from '@grpc/grpc-js';
 import { Queue } from 'bullmq';
 import type {
   Conversion,
+  ConversionStatus,
   CreateConversionsResponse,
   ListConversionsRequest,
   ListConversionsResponse,
@@ -15,32 +16,21 @@ import type {
   UploadedFile,
 } from '../../../proto/generated/pdf.js';
 import { PrismaService } from './database/prisma.service.js';
-import type { ConversionStatus, Prisma } from './generated/prisma/client.js';
-
-const STATUSES = ['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'];
+import type { PdfConversion, Prisma } from './generated/prisma/client.js';
 import { OUTPUT_ROOT, pageFileName } from './pdf-converter.service.js';
 
 const UPLOAD_DIR = 'storage/uploads';
 
-type ConversionRow = {
-  id: string;
-  originalName: string;
-  status: string;
-  totalPages: number | null;
-  error: string | null;
-  createdById: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-};
+type DbStatus = PdfConversion['status'];
 
 function toConversion(
-  row: ConversionRow,
+  row: PdfConversion,
   pages: Conversion['pages'] = [],
 ): Conversion {
   return {
     id: row.id,
     originalName: row.originalName,
-    status: row.status,
+    status: row.status as ConversionStatus,
     totalPages: row.totalPages ?? undefined,
     error: row.error ?? undefined,
     createdById: row.createdById ?? undefined,
@@ -48,6 +38,10 @@ function toConversion(
     updatedAt: row.updatedAt.toISOString(),
     pages,
   };
+}
+
+function notFound(message: string) {
+  return new RpcException({ code: status.NOT_FOUND, message });
 }
 
 @Injectable()
@@ -88,23 +82,15 @@ export class PdfService {
   async findAll(
     request: ListConversionsRequest,
   ): Promise<ListConversionsResponse> {
-    const page = request.page > 0 ? request.page : 1;
-    const pageSize =
-      request.pageSize > 0 ? Math.min(request.pageSize, 100) : 20;
+    const page = request.page || 1;
+    const pageSize = request.pageSize || 20;
 
-    const where: Prisma.PdfConversionWhereInput = {};
-    if (request.status) {
-      if (!STATUSES.includes(request.status)) {
-        throw new RpcException({
-          code: status_.INVALID_ARGUMENT,
-          message: `Invalid status: ${request.status}`,
-        });
-      }
-      where.status = request.status as ConversionStatus;
-    }
-    if (request.search) {
-      where.originalName = { contains: request.search, mode: 'insensitive' };
-    }
+    const where: Prisma.PdfConversionWhereInput = {
+      status: request.status as DbStatus | undefined,
+      originalName: request.search
+        ? { contains: request.search, mode: 'insensitive' }
+        : undefined,
+    };
 
     const rows = await this.prisma.pdfConversion.findMany({
       where,
@@ -127,20 +113,14 @@ export class PdfService {
       where: { id },
       include: { pages: { orderBy: { pageNumber: 'asc' } } },
     });
-    if (!row) {
-      throw new RpcException({
-        code: status_.NOT_FOUND,
-        message: 'Conversion not found',
-      });
-    }
-    return toConversion(
-      row,
-      row.pages.map((page) => ({
-        pageNumber: page.pageNumber,
-        url: page.url,
-        size: page.size,
-      })),
-    );
+    if (!row) throw notFound('Conversion not found');
+
+    const pages = row.pages.map((page) => ({
+      pageNumber: page.pageNumber,
+      url: page.url,
+      size: page.size,
+    }));
+    return toConversion(row, pages);
   }
 
   async findPageImage(
@@ -150,45 +130,28 @@ export class PdfService {
     const page = await this.prisma.pdfPage.findUnique({
       where: { conversionId_pageNumber: { conversionId, pageNumber } },
     });
-    if (!page) {
-      throw new RpcException({
-        code: status_.NOT_FOUND,
-        message: 'Page not found',
-      });
-    }
+    if (!page) throw notFound('Page not found');
 
     const content = await readFile(
       join(OUTPUT_ROOT, conversionId, pageFileName(pageNumber)),
-    ).catch(() => {
-      throw new RpcException({
-        code: status_.NOT_FOUND,
-        message: 'Page image missing on disk',
-      });
-    });
-
+    );
     return { content, contentType: 'image/jpeg' };
   }
 
   async remove(id: string): Promise<void> {
     const row = await this.prisma.pdfConversion.findUnique({ where: { id } });
-    if (!row) {
-      throw new RpcException({
-        code: status_.NOT_FOUND,
-        message: 'Conversion not found',
-      });
-    }
+    if (!row) throw notFound('Conversion not found');
+
     if (row.status === 'PROCESSING') {
       throw new RpcException({
-        code: status_.FAILED_PRECONDITION,
+        code: status.FAILED_PRECONDITION,
         message: 'File is being processed, try again later',
       });
     }
 
-    await this.pdfQueue.remove(id).catch(() => undefined);
+    await this.pdfQueue.remove(id);
     await this.prisma.pdfConversion.delete({ where: { id } });
-    await Promise.all([
-      rm(row.filePath, { force: true }),
-      rm(join(OUTPUT_ROOT, id), { recursive: true, force: true }),
-    ]);
+    await rm(row.filePath, { force: true });
+    await rm(join(OUTPUT_ROOT, id), { recursive: true, force: true });
   }
 }

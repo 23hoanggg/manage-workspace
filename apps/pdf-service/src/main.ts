@@ -14,7 +14,7 @@ async function bootstrap() {
         package: 'pdf',
         protoPath: join(process.cwd(), 'proto/pdf.proto'),
         url: process.env.GRPC_URL ?? '0.0.0.0:50053',
-        loader: { arrays: true, defaults: true },
+        loader: { arrays: true, defaults: true, enums: String },
         maxReceiveMessageLength: 50 * 1024 * 1024,
       },
     },

@@ -19,9 +19,19 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import type { ClientGrpc } from '@nestjs/microservices';
 import type { Metadata } from '@grpc/grpc-js';
 import { firstValueFrom } from 'rxjs';
-import type { PdfServiceClient } from '../../../../proto/generated/pdf.js';
+import {
+  ConversionStatus,
+  type PdfServiceClient,
+} from '../../../../proto/generated/pdf.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { UserMetadata } from '../auth/user.decorator.js';
+
+const MAX_FILES = 10;
+const MAX_FILE_SIZE_MB = 20;
+
+const STATUSES = Object.values(ConversionStatus).filter(
+  (value) => value !== ConversionStatus.UNRECOGNIZED,
+);
 
 @Controller('pdf')
 export class PdfController implements OnModuleInit {
@@ -36,8 +46,8 @@ export class PdfController implements OnModuleInit {
   @Post('to-images')
   @Roles(['admin'])
   @UseInterceptors(
-    FilesInterceptor('files', 10, {
-      limits: { fileSize: 20 * 1024 * 1024 },
+    FilesInterceptor('files', MAX_FILES, {
+      limits: { fileSize: MAX_FILE_SIZE_MB * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         if (file.mimetype !== 'application/pdf') {
           return cb(
@@ -64,17 +74,30 @@ export class PdfController implements OnModuleInit {
     return firstValueFrom(this.pdfService.createConversions(request, metadata));
   }
 
+  @Get('config')
+  getConfig() {
+    return {
+      maxFiles: MAX_FILES,
+      maxFileSizeMb: MAX_FILE_SIZE_MB,
+      statuses: STATUSES,
+    };
+  }
+
   @Get()
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize: number,
-    @Query('status') status: string | undefined,
+    @Query('status') status: ConversionStatus | undefined,
     @Query('search') search: string | undefined,
     @UserMetadata() metadata: Metadata,
   ) {
+    if (status && !STATUSES.some((validStatus) => validStatus === status)) {
+      throw new BadRequestException(`Invalid status: ${status}`);
+    }
+
     return firstValueFrom(
       this.pdfService.listConversions(
-        { page, pageSize, status: status || undefined, search },
+        { page, pageSize, status, search },
         metadata,
       ),
     );

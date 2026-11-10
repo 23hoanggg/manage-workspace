@@ -10,3 +10,4 @@ plugins:
       - addGrpcMetadata=true
       - importSuffix=.js
       - useOptionals=messages
+      - stringEnums=true

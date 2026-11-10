@@ -13,6 +13,15 @@ export const protobufPackage = "pdf";
 
 export const protobufFileName = "pdf.proto";
 
+/** Trạng thái của 1 file PDF (FE nhận dạng chuỗi, vd. "COMPLETED") */
+export enum ConversionStatus {
+  PENDING = "PENDING",
+  PROCESSING = "PROCESSING",
+  COMPLETED = "COMPLETED",
+  FAILED = "FAILED",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
 export interface Empty {
 }
 
@@ -38,7 +47,7 @@ export interface Page {
 export interface Conversion {
   id: string;
   originalName: string;
-  status: string;
+  status: ConversionStatus;
   totalPages?: number | undefined;
   error?: string | undefined;
   createdById?: string | undefined;
@@ -47,11 +56,10 @@ export interface Conversion {
   pages: Page[];
 }
 
-/** page bắt đầu từ 1; status rỗng = tất cả; search lọc theo tên file */
 export interface ListConversionsRequest {
   page: number;
   pageSize: number;
-  status?: string | undefined;
+  status?: ConversionStatus | undefined;
   search?: string | undefined;
 }
 
