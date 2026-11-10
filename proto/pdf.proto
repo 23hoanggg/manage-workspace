@@ -4,8 +4,10 @@ package pdf;
 
 service PdfService {
   rpc CreateConversions(CreateConversionsRequest) returns (CreateConversionsResponse);
-  rpc ListConversions(Empty) returns (ListConversionsResponse);
+  rpc ListConversions(ListConversionsRequest) returns (ListConversionsResponse);
   rpc GetConversion(GetConversionRequest) returns (Conversion);
+  rpc GetPageImage(GetPageImageRequest) returns (PageImage);
+  rpc DeleteConversion(DeleteConversionRequest) returns (Empty);
 }
 
 message Empty {}
@@ -41,10 +43,34 @@ message Conversion {
   repeated Page pages = 9;
 }
 
+message ListConversionsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  optional string status = 3;
+  optional string search = 4;
+}
+
 message ListConversionsResponse {
   repeated Conversion conversions = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
 }
 
 message GetConversionRequest {
+  string id = 1;
+}
+
+message GetPageImageRequest {
+  string conversion_id = 1;
+  int32 page_number = 2;
+}
+
+message PageImage {
+  bytes content = 1;
+  string content_type = 2;
+}
+
+message DeleteConversionRequest {
   string id = 1;
 }

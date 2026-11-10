@@ -24,6 +24,16 @@ export class GrpcExceptionFilter implements ExceptionFilter {
         .status(404)
         .json({ statusCode: 404, message: exception.details });
     }
+    if (exception.code === status.INVALID_ARGUMENT) {
+      return response
+        .status(400)
+        .json({ statusCode: 400, message: exception.details });
+    }
+    if (exception.code === status.FAILED_PRECONDITION) {
+      return response
+        .status(409)
+        .json({ statusCode: 409, message: exception.details });
+    }
     if (exception.code === status.UNAVAILABLE) {
       return response
         .status(503)

@@ -3,7 +3,11 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pdf } from 'pdf-to-img';
 
-const OUTPUT_ROOT = resolve('storage/pdf-images');
+export const OUTPUT_ROOT = resolve('storage/pdf-images');
+
+export function pageFileName(pageNumber: number) {
+  return `page-${pageNumber}.jpg`;
+}
 
 export interface PageImage {
   page: number;
@@ -30,7 +34,7 @@ export class PdfConverterService {
 
       let pageNumber = 1;
       for await (const image of document) {
-        const fileName = `page-${pageNumber}.jpg`;
+        const fileName = pageFileName(pageNumber);
         await writeFile(join(outputDir, fileName), image);
 
         pages.push({

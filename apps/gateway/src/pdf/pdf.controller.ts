@@ -1,11 +1,17 @@
 import {
   BadRequestException,
   Controller,
+  DefaultValuePipe,
+  Delete,
+  HttpCode,
   Get,
   Inject,
   OnModuleInit,
   Param,
+  ParseIntPipe,
   Post,
+  Query,
+  StreamableFile,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
@@ -59,15 +65,48 @@ export class PdfController implements OnModuleInit {
   }
 
   @Get()
-  async findAll(@UserMetadata() metadata: Metadata) {
-    const { conversions } = await firstValueFrom(
-      this.pdfService.listConversions({}, metadata),
+  findAll(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize: number,
+    @Query('status') status: string | undefined,
+    @Query('search') search: string | undefined,
+    @UserMetadata() metadata: Metadata,
+  ) {
+    return firstValueFrom(
+      this.pdfService.listConversions(
+        { page, pageSize, status: status || undefined, search },
+        metadata,
+      ),
     );
-    return conversions;
+  }
+
+  @Delete(':id')
+  @Roles(['admin'])
+  @HttpCode(204)
+  async remove(@Param('id') id: string, @UserMetadata() metadata: Metadata) {
+    await firstValueFrom(this.pdfService.deleteConversion({ id }, metadata));
   }
 
   @Get(':id')
   findOne(@Param('id') id: string, @UserMetadata() metadata: Metadata) {
     return firstValueFrom(this.pdfService.getConversion({ id }, metadata));
+  }
+
+  @Get(':id/pages/:page')
+  async pageImage(
+    @Param('id') id: string,
+    @Param('page', ParseIntPipe) page: number,
+    @UserMetadata() metadata: Metadata,
+  ) {
+    const image = await firstValueFrom(
+      this.pdfService.getPageImage(
+        { conversionId: id, pageNumber: page },
+        metadata,
+      ),
+    );
+    return new StreamableFile(Buffer.from(image.content), {
+      type: image.contentType,
+      disposition: `inline; filename="page-${page}.jpg"`,
+    });
   }
 }

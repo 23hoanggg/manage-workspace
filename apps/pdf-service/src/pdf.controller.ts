@@ -2,7 +2,10 @@ import { Controller } from '@nestjs/common';
 import type { Metadata } from '@grpc/grpc-js';
 import {
   type CreateConversionsRequest,
+  type DeleteConversionRequest,
   type GetConversionRequest,
+  type GetPageImageRequest,
+  type ListConversionsRequest,
   type PdfServiceController,
   PdfServiceControllerMethods,
 } from '../../../proto/generated/pdf.js';
@@ -18,11 +21,23 @@ export class PdfController implements PdfServiceController {
     return this.pdfService.create(request.files, userId);
   }
 
-  listConversions() {
-    return this.pdfService.findAll();
+  listConversions(request: ListConversionsRequest) {
+    return this.pdfService.findAll(request);
   }
 
   getConversion(request: GetConversionRequest) {
     return this.pdfService.findOne(request.id);
+  }
+
+  getPageImage(request: GetPageImageRequest) {
+    return this.pdfService.findPageImage(
+      request.conversionId,
+      request.pageNumber,
+    );
+  }
+
+  async deleteConversion(request: DeleteConversionRequest) {
+    await this.pdfService.remove(request.id);
+    return {};
   }
 }

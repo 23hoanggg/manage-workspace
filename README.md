@@ -1,69 +1,84 @@
-# manage-workspace
+<p align="center">
+  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+</p>
 
-Backend NestJS theo kiến trúc microservice. Frontend nằm ở `../admin-fe`.
+## Description
+
+Backend NestJS monorepo cho trang admin (frontend nằm ở `../admin-fe`).
+Gồm 1 gateway HTTP và 3 service nói chuyện với nhau qua gRPC.
 
 ```
-Trình duyệt ──HTTP──▶ gateway :8080 ──gRPC──▶ auth-service  :50051
-                         │          ──gRPC──▶ image-service :50052
-                         │          ──gRPC──▶ pdf-service   :50053 ──▶ Redis (BullMQ)
-                         └─ /api/auth/* ─HTTP─▶ auth-service :6868 (better-auth)
+Browser ──HTTP──▶ gateway :8080 ──gRPC──▶ auth-service  :50051  (Postgres auth_db)
+                                 ──gRPC──▶ image-service :50052  (Postgres image_db)
+                                 ──gRPC──▶ pdf-service   :50053  (Postgres pdf_db, Redis, storage/)
+                  /api/auth/* ──HTTP──▶ auth-service :6868 (better-auth)
 ```
 
-| App | Cổng | Việc | Dữ liệu |
-|---|---|---|---|
-| gateway | 8080 (HTTP) | Cửa vào duy nhất: CORS, xác thực, phân quyền, REST → gRPC | - |
-| auth-service | 50051 (gRPC), 6868 (HTTP nội bộ) | Đăng ký, đăng nhập, user (better-auth) | Postgres `auth_db` |
-| image-service | 50052 (gRPC) | Job, shelf, product | Postgres `image_db` |
-| pdf-service | 50053 (gRPC) | PDF sang ảnh (BullMQ) | Postgres `pdf_db`, Redis, `storage/` |
+| App | Việc |
+|---|---|
+| `gateway` | Cửa vào duy nhất: CORS, kiểm tra đăng nhập/role, REST → gRPC |
+| `auth-service` | Đăng ký, đăng nhập, quản lý user (better-auth) |
+| `image-service` | Job, shelf, product |
+| `pdf-service` | Chuyển PDF thành ảnh JPEG (hàng đợi BullMQ) |
 
-- Gateway lo phần bảo vệ: đăng nhập chưa (`AuthGuard`), đúng role không (`@Roles`).
-- Gateway gửi `user-id`, `user-role` sang service qua gRPC metadata. Service chỉ lo nghiệp vụ.
-- `/api/auth/*` là ngoại lệ: better-auth là HTTP, gateway chỉ chuyển tiếp.
+Cấu hình mỗi app nằm trong `apps/<tên-app>/.env`.
 
-## Phân chia theo team
-
-| Team | Sở hữu | Chỉ giao tiếp với bên ngoài qua |
-|---|---|---|
-| Auth | `apps/auth-service`, `proto/auth.proto`, `auth_db` | `proto/auth.proto` + `/api/auth/*` |
-| Image | `apps/image-service`, `proto/image.proto`, `image_db` | `proto/image.proto` |
-| PDF | `apps/pdf-service`, `proto/pdf.proto`, `pdf_db`, Redis, `storage/` | `proto/pdf.proto` |
-| Gateway | `apps/gateway` (mỗi service một thư mục: `auth/`, `image/`, `pdf/`) | Gọi các service qua proto của họ |
-
-- Service không import code, không đọc database / Redis / file của service khác.
-- Muốn dùng chức năng của team khác: gọi rpc trong file `.proto` của team đó.
-
-## Chạy
+## Project setup
 
 ```bash
-pnpm install
-docker compose up -d
-pnpm db:migrate:auth
-pnpm db:migrate:image
-pnpm db:migrate:pdf
-pnpm db:seed        # tuỳ chọn, xoá job cũ
-pnpm dev            # chạy cả 4 app
+$ pnpm install
+$ docker compose up -d        # Postgres (cổng 5435) + Redis (cổng 6379)
+
+# tạo bảng cho từng database
+$ pnpm db:migrate:auth
+$ pnpm db:migrate:image
+$ pnpm db:migrate:pdf
+
+$ pnpm db:seed                # (tuỳ chọn) dữ liệu mẫu cho image-service
 ```
 
-Chạy riêng: `pnpm start:dev <tên-app>`.
+## Compile and run the project
 
-## Lệnh
+```bash
+# chạy cả 4 app (watch mode)
+$ pnpm dev
 
-| Lệnh | Việc |
-|---|---|
-| `pnpm proto:gen` | Sinh code TS từ `proto/*.proto` (ts-proto) |
-| `pnpm db:generate` | Sinh lại Prisma client |
-| `pnpm db:studio:auth`, `db:studio:image`, `db:studio:pdf` | Xem dữ liệu |
-| `pnpm build <tên-app>` | Build |
+# chạy riêng 1 app
+$ pnpm start:dev gateway      # hoặc auth-service | image-service | pdf-service
 
-## Thêm một API mới
+# build + chạy production
+$ pnpm build gateway
+$ node dist/apps/gateway/main.js
+```
 
-1. `proto/<service>.proto`: thêm `rpc` + `message`
-2. `pnpm proto:gen`
-3. Service: thêm hàm cùng tên (camelCase) vào controller có `@XxxServiceControllerMethods()` (TS báo lỗi nếu thiếu)
-4. Gateway: thêm route REST, gọi `this.xxxService.tenRpc(request, metadata)` rồi trả thẳng kết quả (cần quyền thì thêm `@Roles([...])`). Gateway không đổi tên field hay xử lý dữ liệu: JSON trả cho FE có đúng các field của message trong proto.
+## Database
 
-## Ghi chú
+```bash
+$ pnpm db:generate            # sinh lại Prisma client sau khi sửa schema.prisma
+$ pnpm db:migrate:<app>       # tạo + chạy migration (auth | image | pdf)
+$ pnpm db:studio:<app>        # mở Prisma Studio để xem dữ liệu (auth | image | pdf)
+```
 
-- Tạo admin: đăng ký trên frontend, đổi cột `role` thành `admin` trong bảng `user` của `auth_db`.
-- Database: `localhost:5435`, user/pass `postgres`.
-- Service tin metadata từ gateway, nên khi deploy chỉ mở cổng gateway ra ngoài.
+- Postgres: `localhost:5435`, user/pass `postgres` / `postgres`
+- Schema: `apps/<app>/prisma/schema.prisma`
+
+## Other commands
+
+```bash
+$ pnpm proto:gen              # sinh code TS từ proto/*.proto (chạy sau khi sửa .proto)
+$ pnpm lint                   # oxlint
+$ pnpm format                 # prettier
+```
+
+## Notes
+
+- **Tạo admin:** đăng ký trên frontend, rồi đổi cột `role` thành `admin` trong bảng `user` của `auth_db` (dùng `pnpm db:studio:auth`).
+- **Thêm API mới:** thêm `rpc` vào `proto/<service>.proto` → `pnpm proto:gen` → viết hàm trong controller của service → thêm route trong `apps/gateway`.
+- Ảnh PDF đã convert lưu ở `storage/pdf-images/`, file gốc ở `storage/uploads/`.
+- Chỉ mở cổng gateway (8080) ra ngoài; các service tin thông tin user do gateway gửi sang.
+
+## Resources
+
+- [NestJS Documentation](https://docs.nestjs.com)
+- [Prisma Documentation](https://www.prisma.io/docs)
+- [better-auth Documentation](https://www.better-auth.com/docs)

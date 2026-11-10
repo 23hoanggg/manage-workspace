@@ -38,7 +38,6 @@ export interface Page {
 export interface Conversion {
   id: string;
   originalName: string;
-  /** PENDING | PROCESSING | COMPLETED | FAILED */
   status: string;
   totalPages?: number | undefined;
   error?: string | undefined;
@@ -48,11 +47,36 @@ export interface Conversion {
   pages: Page[];
 }
 
+/** page bắt đầu từ 1; status rỗng = tất cả; search lọc theo tên file */
+export interface ListConversionsRequest {
+  page: number;
+  pageSize: number;
+  status?: string | undefined;
+  search?: string | undefined;
+}
+
 export interface ListConversionsResponse {
   conversions: Conversion[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface GetConversionRequest {
+  id: string;
+}
+
+export interface GetPageImageRequest {
+  conversionId: string;
+  pageNumber: number;
+}
+
+export interface PageImage {
+  content: Uint8Array;
+  contentType: string;
+}
+
+export interface DeleteConversionRequest {
   id: string;
 }
 
@@ -61,9 +85,13 @@ export const PDF_PACKAGE_NAME = "pdf";
 export interface PdfServiceClient {
   createConversions(request: CreateConversionsRequest, metadata?: Metadata): Observable<CreateConversionsResponse>;
 
-  listConversions(request: Empty, metadata?: Metadata): Observable<ListConversionsResponse>;
+  listConversions(request: ListConversionsRequest, metadata?: Metadata): Observable<ListConversionsResponse>;
 
   getConversion(request: GetConversionRequest, metadata?: Metadata): Observable<Conversion>;
+
+  getPageImage(request: GetPageImageRequest, metadata?: Metadata): Observable<PageImage>;
+
+  deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Observable<Empty>;
 }
 
 export interface PdfServiceController {
@@ -73,7 +101,7 @@ export interface PdfServiceController {
   ): Promise<CreateConversionsResponse> | Observable<CreateConversionsResponse> | CreateConversionsResponse;
 
   listConversions(
-    request: Empty,
+    request: ListConversionsRequest,
     metadata?: Metadata,
   ): Promise<ListConversionsResponse> | Observable<ListConversionsResponse> | ListConversionsResponse;
 
@@ -81,11 +109,24 @@ export interface PdfServiceController {
     request: GetConversionRequest,
     metadata?: Metadata,
   ): Promise<Conversion> | Observable<Conversion> | Conversion;
+
+  getPageImage(
+    request: GetPageImageRequest,
+    metadata?: Metadata,
+  ): Promise<PageImage> | Observable<PageImage> | PageImage;
+
+  deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
 }
 
 export function PdfServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createConversions", "listConversions", "getConversion"];
+    const grpcMethods: string[] = [
+      "createConversions",
+      "listConversions",
+      "getConversion",
+      "getPageImage",
+      "deleteConversion",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PdfService", method)(constructor.prototype[method], method, descriptor);
