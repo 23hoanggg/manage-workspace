@@ -12,9 +12,15 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 // - AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY: SDK tự đọc (tên chuẩn của AWS)
 // - S3_ENDPOINT: chỉ có khi dùng RustFS; không có → gọi AWS S3 thật
 // - S3_BUCKET: tên bucket
+function requireEnv(name: string) {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set`); // báo lỗi ngay khi khởi động
+  return value;
+}
+
 @Injectable()
 export class S3Service {
-  private readonly bucket = process.env.S3_BUCKET!;
+  private readonly bucket = requireEnv('S3_BUCKET');
   private readonly client = new S3Client({
     endpoint: process.env.S3_ENDPOINT,
     // RustFS cần địa chỉ dạng localhost:9000/<bucket>/<key>
@@ -62,12 +68,18 @@ export class S3Service {
       );
       const keys = (list.Contents ?? []).map((object) => ({ Key: object.Key }));
       if (keys.length > 0) {
-        await this.client.send(
+        const result = await this.client.send(
           new DeleteObjectsCommand({
             Bucket: this.bucket,
             Delete: { Objects: keys },
           }),
         );
+        // S3 không báo lỗi khi xoá hỏng 1 vài file, mà trả về trong Errors
+        if (result.Errors?.length) {
+          throw new Error(
+            `Không xoá được ${result.Errors.length} file trên S3`,
+          );
+        }
       }
       continuationToken = list.NextContinuationToken;
     } while (continuationToken);
