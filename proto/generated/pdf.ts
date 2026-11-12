@@ -40,7 +40,6 @@ export interface CreateConversionsResponse {
 
 export interface Page {
   pageNumber: number;
-  url: string;
   size: number;
 }
 
@@ -79,9 +78,9 @@ export interface GetPageImageRequest {
   pageNumber: number;
 }
 
-export interface PageImage {
-  content: Uint8Array;
-  contentType: string;
+/** Link tạm thời (presigned URL) tới ảnh trang trên S3 */
+export interface PageImageUrl {
+  url: string;
 }
 
 export interface DeleteConversionRequest {
@@ -97,7 +96,7 @@ export interface PdfServiceClient {
 
   getConversion(request: GetConversionRequest, metadata?: Metadata): Observable<Conversion>;
 
-  getPageImage(request: GetPageImageRequest, metadata?: Metadata): Observable<PageImage>;
+  getPageImageUrl(request: GetPageImageRequest, metadata?: Metadata): Observable<PageImageUrl>;
 
   deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Observable<Empty>;
 }
@@ -118,10 +117,10 @@ export interface PdfServiceController {
     metadata?: Metadata,
   ): Promise<Conversion> | Observable<Conversion> | Conversion;
 
-  getPageImage(
+  getPageImageUrl(
     request: GetPageImageRequest,
     metadata?: Metadata,
-  ): Promise<PageImage> | Observable<PageImage> | PageImage;
+  ): Promise<PageImageUrl> | Observable<PageImageUrl> | PageImageUrl;
 
   deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
 }
@@ -132,7 +131,7 @@ export function PdfServiceControllerMethods() {
       "createConversions",
       "listConversions",
       "getConversion",
-      "getPageImage",
+      "getPageImageUrl",
       "deleteConversion",
     ];
     for (const method of grpcMethods) {

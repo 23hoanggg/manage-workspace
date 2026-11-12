@@ -29,8 +29,8 @@ export class PdfController implements PdfServiceController {
     return this.pdfService.findOne(request.id);
   }
 
-  getPageImage(request: GetPageImageRequest) {
-    return this.pdfService.findPageImage(
+  getPageImageUrl(request: GetPageImageRequest) {
+    return this.pdfService.getPageImageUrl(
       request.conversionId,
       request.pageNumber,
     );

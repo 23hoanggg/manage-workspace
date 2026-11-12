@@ -2,15 +2,16 @@
 
 ## ĐIỂM KHÔI PHỤC
 
-- **Đang làm:** chuyển nơi lưu file của pdf-service từ thư mục `storage/` sang S3 (dev dùng RustFS) — nhánh `feat/pdf-s3-storage`.
+- **Đang làm:** không có việc dở. Nhánh `feat/pdf-s3-storage` đã xong phần chuyển lưu file PDF sang S3 (dev: RustFS), chưa push / chưa merge.
 - **Đã xong:**
   - RustFS trong `docker-compose.yml` (S3 API `:9000`, giao diện `http://localhost:9001/rustfs/console/`), bucket `manage-pdf`.
-  - `apps/pdf-service/src/s3.service.ts` (upload, download, getUrl, deleteFolder) + test tích hợp `s3.service.spec.ts` (4/4 pass).
-- **Việc dở / bước tiếp theo:**
-  1. Đổi cột DB `PdfConversion.filePath → fileKey`, `PdfPage.url → key` (RENAME, không mất dữ liệu).
-  2. pdf-service dùng S3Service: upload PDF gốc, processor tải từ S3 + upload ảnh trang, xoá theo prefix.
-  3. `GetPageImage` trả presigned URL; gateway redirect tới URL đó (FE không cần sửa).
-  4. Test cả luồng qua gateway.
+  - `apps/pdf-service/src/s3.service.ts` + test tích hợp `s3.service.spec.ts` (4/4 pass).
+  - DB: `PdfConversion.filePath → fileKey`, `PdfPage.url → key` (migration `20261112100000_s3_object_keys`, RENAME, không mất dữ liệu).
+  - pdf-service: upload PDF gốc lên S3, processor tải từ S3 + upload ảnh trang, xoá theo prefix `pdf/<id>/`.
+  - proto: `GetPageImage` → `GetPageImageUrl` (trả presigned URL); gateway `GET /pdf/:id/pages/:n` redirect 302 tới URL đó. FE không cần sửa.
+  - Đã test qua gateway: upload → COMPLETED 173 trang, redirect ảnh 200, chưa đăng nhập 401, trang không có 404, chạy lại job không sinh thêm object, xoá → 0 object, PDF hỏng → FAILED.
+- **Bước tiếp theo:**
+  1. Khi tài khoản AWS kích hoạt: tạo IAM user + policy chỉ cho bucket, đổi `apps/pdf-service/.env` sang S3 thật, chạy `pnpm test` + upload thử.
+  2. Quyết định với 15 conversion cũ (file vẫn nằm ở `storage/` trên máy, ảnh không còn xem được qua API mới): xoá, hoặc viết script chuyển lên S3.
 - **Ghi chú:**
-  - Key S3 theo dạng `pdf/<conversionId>/original.pdf`, `pdf/<conversionId>/pages/page-N.jpg`.
   - Khi có AWS: sửa `apps/pdf-service/.env` (bỏ `S3_ENDPOINT`, điền region/bucket/key thật).

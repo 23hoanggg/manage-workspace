@@ -11,7 +11,7 @@ import {
   ParseIntPipe,
   Post,
   Query,
-  StreamableFile,
+  Redirect,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
@@ -115,21 +115,21 @@ export class PdfController implements OnModuleInit {
     return firstValueFrom(this.pdfService.getConversion({ id }, metadata));
   }
 
+  // Kiểm tra đăng nhập xong thì chuyển trình duyệt sang link S3 (presigned URL):
+  // ảnh tải thẳng từ S3, không đi qua gateway / pdf-service
   @Get(':id/pages/:page')
+  @Redirect()
   async pageImage(
     @Param('id') id: string,
     @Param('page', ParseIntPipe) page: number,
     @UserMetadata() metadata: Metadata,
   ) {
-    const image = await firstValueFrom(
-      this.pdfService.getPageImage(
+    const { url } = await firstValueFrom(
+      this.pdfService.getPageImageUrl(
         { conversionId: id, pageNumber: page },
         metadata,
       ),
     );
-    return new StreamableFile(Buffer.from(image.content), {
-      type: image.contentType,
-      disposition: `inline; filename="page-${page}.jpg"`,
-    });
+    return { url };
   }
 }

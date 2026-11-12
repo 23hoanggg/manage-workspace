@@ -10,7 +10,7 @@ Gồm 1 gateway HTTP và 3 service nói chuyện với nhau qua gRPC.
 ```
 Browser ──HTTP──▶ gateway :8080 ──gRPC──▶ auth-service  :50051  (Postgres auth_db)
                                  ──gRPC──▶ image-service :50052  (Postgres image_db)
-                                 ──gRPC──▶ pdf-service   :50053  (Postgres pdf_db, Redis, storage/)
+                                 ──gRPC──▶ pdf-service   :50053  (Postgres pdf_db, Redis, S3 bucket)
                   /api/auth/* ──HTTP──▶ auth-service :6868 (better-auth)
 ```
 
@@ -27,7 +27,7 @@ Cấu hình mỗi app nằm trong `apps/<tên-app>/.env`.
 
 ```bash
 $ pnpm install
-$ docker compose up -d        # Postgres (cổng 5435) + Redis (cổng 6379)
+$ docker compose up -d        # Postgres (5435) + Redis (6379) + RustFS - S3 giả lập (9000, giao diện 9001)
 
 # tạo bảng cho từng database
 $ pnpm db:migrate:auth
@@ -74,7 +74,11 @@ $ pnpm format                 # prettier
 
 - **Tạo admin:** đăng ký trên frontend, rồi đổi cột `role` thành `admin` trong bảng `user` của `auth_db` (dùng `pnpm db:studio:auth`).
 - **Thêm API mới:** thêm `rpc` vào `proto/<service>.proto` → `pnpm proto:gen` → viết hàm trong controller của service → thêm route trong `apps/gateway`.
-- Ảnh PDF đã convert lưu ở `storage/pdf-images/`, file gốc ở `storage/uploads/`.
+- File PDF lưu trên S3 (dev: RustFS, giao diện `http://localhost:9001/rustfs/console/`, đăng nhập `rustfsadmin` / `rustfsadmin`).
+  Lần đầu chạy phải tạo bucket `manage-pdf` trên giao diện đó.
+  Key: `pdf/<id>/original.pdf` (file gốc), `pdf/<id>/pages/page-N.jpg` (ảnh trang). DB chỉ lưu key.
+- Chuyển sang AWS S3 thật: trong `apps/pdf-service/.env` xoá `S3_ENDPOINT`, điền `AWS_REGION`, `S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` thật.
+- `pnpm test` có test tích hợp S3 (`s3.service.spec.ts`), cần RustFS đang chạy.
 - Chỉ mở cổng gateway (8080) ra ngoài; các service tin thông tin user do gateway gửi sang.
 
 ## Resources

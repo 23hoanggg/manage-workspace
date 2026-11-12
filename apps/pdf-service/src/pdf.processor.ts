@@ -1,8 +1,12 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job, UnrecoverableError } from 'bullmq';
-import { readFile } from 'node:fs/promises';
-import { PdfConverterService } from './pdf-converter.service.js';
+import {
+  type PageImage,
+  PdfConverterService,
+} from './pdf-converter.service.js';
 import { PrismaService } from './database/prisma.service.js';
+import { S3Service } from './s3.service.js';
+import { pageKey } from './storage-keys.js';
 
 type PdfJob = Job<{ conversionId: string }>;
 
@@ -11,6 +15,7 @@ export class PdfProcessor extends WorkerHost {
   constructor(
     private readonly pdfConverter: PdfConverterService,
     private readonly prisma: PrismaService,
+    private readonly s3: S3Service,
   ) {
     super();
   }
@@ -21,35 +26,44 @@ export class PdfProcessor extends WorkerHost {
       data: { status: 'PROCESSING', error: null },
     });
 
-    const buffer = await readFile(conversion.filePath);
+    // 1. Tải file PDF gốc từ S3
+    const buffer = await this.s3.download(conversion.fileKey);
 
-    let result: Awaited<ReturnType<PdfConverterService['convertPdfToImages']>>;
+    // 2. Convert sang ảnh (file hỏng thì thử lại cũng vô ích → dừng luôn)
+    let pages: PageImage[];
     try {
-      result = await this.pdfConverter.convertPdfToImages(
-        buffer,
-        conversion.id,
-      );
+      pages = await this.pdfConverter.convertPdfToImages(buffer);
     } catch (error) {
       throw new UnrecoverableError((error as Error).message);
     }
 
+    // 3. Upload từng ảnh lên S3. Chạy lại job thì ghi đè đúng key cũ, không sinh rác
+    for (const page of pages) {
+      await this.s3.upload(
+        pageKey(conversion.id, page.pageNumber),
+        page.image,
+        'image/jpeg',
+      );
+    }
+
+    // 4. Ghi kết quả vào DB (chỉ lưu key, không lưu URL)
     await this.prisma.pdfConversion.update({
       where: { id: conversion.id },
       data: {
         status: 'COMPLETED',
-        totalPages: result.totalPages,
+        totalPages: pages.length,
         pages: {
-          deleteMany: {},
-          create: result.pages.map((page) => ({
-            pageNumber: page.page,
-            url: page.url,
-            size: page.size,
+          deleteMany: {}, // xoá trang của lần chạy trước (nếu có)
+          create: pages.map((page) => ({
+            pageNumber: page.pageNumber,
+            key: pageKey(conversion.id, page.pageNumber),
+            size: page.image.length,
           })),
         },
       },
     });
 
-    return result;
+    return { totalPages: pages.length };
   }
 
   @OnWorkerEvent('active')

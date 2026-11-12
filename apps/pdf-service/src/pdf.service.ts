@@ -1,6 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { RpcException } from '@nestjs/microservices';
@@ -12,14 +10,13 @@ import type {
   CreateConversionsResponse,
   ListConversionsRequest,
   ListConversionsResponse,
-  PageImage,
+  PageImageUrl,
   UploadedFile,
 } from '../../../proto/generated/pdf.js';
 import { PrismaService } from './database/prisma.service.js';
 import type { PdfConversion, Prisma } from './generated/prisma/client.js';
-import { OUTPUT_ROOT, pageFileName } from './pdf-converter.service.js';
-
-const UPLOAD_DIR = 'storage/uploads';
+import { S3Service } from './s3.service.js';
+import { conversionFolder, originalKey } from './storage-keys.js';
 
 type DbStatus = PdfConversion['status'];
 
@@ -49,21 +46,22 @@ export class PdfService {
   constructor(
     @InjectQueue('pdf_queue') private readonly pdfQueue: Queue,
     private readonly prisma: PrismaService,
+    private readonly s3: S3Service,
   ) {}
 
   async create(
     files: UploadedFile[],
     createdById?: string,
   ): Promise<CreateConversionsResponse> {
-    await mkdir(UPLOAD_DIR, { recursive: true });
-
     const conversions = await Promise.all(
       files.map(async (file) => {
-        const filePath = join(UPLOAD_DIR, randomUUID());
-        await writeFile(filePath, file.content);
+        // Tự sinh id trước để biết key S3 (pdf/<id>/original.pdf) trước khi upload
+        const id = randomUUID();
+        const fileKey = originalKey(id);
+        await this.s3.upload(fileKey, file.content, 'application/pdf');
 
         return this.prisma.pdfConversion.create({
-          data: { originalName: file.originalName, filePath, createdById },
+          data: { id, originalName: file.originalName, fileKey, createdById },
         });
       }),
     );
@@ -117,25 +115,22 @@ export class PdfService {
 
     const pages = row.pages.map((page) => ({
       pageNumber: page.pageNumber,
-      url: page.url,
       size: page.size,
     }));
     return toConversion(row, pages);
   }
 
-  async findPageImage(
+  // Trả link tạm thời (presigned URL) để trình duyệt tải ảnh thẳng từ S3
+  async getPageImageUrl(
     conversionId: string,
     pageNumber: number,
-  ): Promise<PageImage> {
+  ): Promise<PageImageUrl> {
     const page = await this.prisma.pdfPage.findUnique({
       where: { conversionId_pageNumber: { conversionId, pageNumber } },
     });
     if (!page) throw notFound('Page not found');
 
-    const content = await readFile(
-      join(OUTPUT_ROOT, conversionId, pageFileName(pageNumber)),
-    );
-    return { content, contentType: 'image/jpeg' };
+    return { url: await this.s3.getUrl(page.key) };
   }
 
   async remove(id: string): Promise<void> {
@@ -151,7 +146,6 @@ export class PdfService {
 
     await this.pdfQueue.remove(id);
     await this.prisma.pdfConversion.delete({ where: { id } });
-    await rm(row.filePath, { force: true });
-    await rm(join(OUTPUT_ROOT, id), { recursive: true, force: true });
+    await this.s3.deleteFolder(conversionFolder(id)); // file gốc + mọi ảnh trang
   }
 }

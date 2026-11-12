@@ -6,7 +6,7 @@ service PdfService {
   rpc CreateConversions(CreateConversionsRequest) returns (CreateConversionsResponse);
   rpc ListConversions(ListConversionsRequest) returns (ListConversionsResponse);
   rpc GetConversion(GetConversionRequest) returns (Conversion);
-  rpc GetPageImage(GetPageImageRequest) returns (PageImage);
+  rpc GetPageImageUrl(GetPageImageRequest) returns (PageImageUrl);
   rpc DeleteConversion(DeleteConversionRequest) returns (Empty);
 }
 
@@ -35,7 +35,7 @@ message CreateConversionsResponse {
 
 message Page {
   int32 page_number = 1;
-  string url = 2;
+  reserved 2; // trước là url (ảnh giờ lấy qua GetPageImageUrl)
   int32 size = 3;
 }
 
@@ -74,9 +74,9 @@ message GetPageImageRequest {
   int32 page_number = 2;
 }
 
-message PageImage {
-  bytes content = 1;
-  string content_type = 2;
+// Link tạm thời (presigned URL) tới ảnh trang trên S3
+message PageImageUrl {
+  string url = 1;
 }
 
 message DeleteConversionRequest {
