@@ -21,6 +21,23 @@ services:
     volumes:
       - redis_data:/data
 
+  # S3 giả lập trên máy (cùng API với AWS S3) - chỉ dùng khi dev
+  # S3 API: http://localhost:9000 | Giao diện web: http://localhost:9001
+  rustfs:
+    image: rustfs/rustfs:1.0.5
+    container_name: manage_rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsadmin # key dev, giống "root" trên AWS
+      RUSTFS_SECRET_KEY: rustfsadmin
+      RUSTFS_CONSOLE_ENABLE: 'true'
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - rustfs_data:/data
+    restart: always
+
 volumes:
   admin_postgres_data:
   redis_data:
+  rustfs_data:
