@@ -8,6 +8,7 @@ import type {
   ListJobsResponse,
   Point,
   UpdateItemRequest,
+  UpdateJobRequest,
 } from '../../../../proto/generated/image.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { notFound } from '../not-found.js';
@@ -50,7 +51,6 @@ function toEditorItem(item: {
   };
 }
 
-// [Bước 5] Logic nghiệp vụ: truy vấn DB bằng Prisma (giống trước đây)
 @Injectable()
 export class JobsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -155,6 +155,22 @@ export class JobsService {
     });
 
     return toEditorItem(item);
+  }
+
+  // Sửa tên / mô tả job
+  async update(request: UpdateJobRequest): Promise<Job> {
+    const exists = await this.prisma.job.findUnique({
+      where: { id: request.id },
+      select: { id: true },
+    });
+    if (!exists) throw notFound('Job not found');
+
+    const job = await this.prisma.job.update({
+      where: { id: request.id },
+      data: { name: request.name, description: request.description || null },
+      include: { _count: { select: { shelves: true } } },
+    });
+    return toJob(job, job._count.shelves);
   }
 
   async remove(id: string): Promise<DeleteJobResponse> {

@@ -1,16 +1,13 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job, UnrecoverableError } from 'bullmq';
-import {
-  type PageImage,
-  PdfConverterService,
-} from './pdf-converter.service.js';
+import { PdfConverterService } from './pdf-converter.service.js';
 import { PrismaService } from './database/prisma.service.js';
-import { S3Service } from './s3.service.js';
-import { pageKey } from './storage-keys.js';
+import { pdfFolder, S3Service } from './s3.service.js';
 
 type PdfJob = Job<{ conversionId: string }>;
 
-@Processor('pdf_queue', { concurrency: 3 })
+// pdf_queue: pdf (s3) → img per page → s3 → db
+@Processor('pdf_queue', { concurrency: 3 }) // max 3 pdf
 export class PdfProcessor extends WorkerHost {
   constructor(
     private readonly pdfConverter: PdfConverterService,
@@ -20,74 +17,65 @@ export class PdfProcessor extends WorkerHost {
     super();
   }
 
+  // handle pdf job - bullmq
   async process(job: PdfJob) {
-    const conversion = await this.prisma.pdfConversion.update({
-      where: { id: job.data.conversionId },
+    const { conversionId } = job.data;
+
+    // find conversion
+    const conversion = await this.prisma.pdfConversion.findUnique({
+      where: { id: conversionId },
+    });
+    if (!conversion) return;
+
+    // update status → PROCESSING (FE)
+    await this.prisma.pdfConversion.update({
+      where: { id: conversionId },
       data: { status: 'PROCESSING', error: null },
     });
 
-    // 1. Tải file PDF gốc từ S3
-    const buffer = await this.s3.download(conversion.fileKey);
+    // convert img (get s3)
+    const buffer = await this.s3.getObject(conversion.fileKey);
+    const images = await this.pdfConverter
+      .convertPdfToImages(buffer)
+      .catch((error: Error) => {
+        throw new UnrecoverableError(error.message);
+      });
 
-    // 2. Convert sang ảnh (file hỏng thì thử lại cũng vô ích → dừng luôn)
-    let pages: PageImage[];
-    try {
-      pages = await this.pdfConverter.convertPdfToImages(buffer);
-    } catch (error) {
-      throw new UnrecoverableError((error as Error).message);
+    // upload img s3
+    const pages: { pageNumber: number; key: string; size: number }[] = [];
+    for (const { pageNumber, image } of images) {
+      const key = `${pdfFolder(conversionId)}pages/page-${pageNumber}.jpg`;
+      await this.s3.putObject(key, image, 'image/jpeg');
+      pages.push({ pageNumber, key, size: image.length });
     }
 
-    // 3. Upload từng ảnh lên S3. Chạy lại job thì ghi đè đúng key cũ, không sinh rác
-    for (const page of pages) {
-      await this.s3.upload(
-        pageKey(conversion.id, page.pageNumber),
-        page.image,
-        'image/jpeg',
-      );
-    }
-
-    // 4. Ghi kết quả vào DB (chỉ lưu key, không lưu URL)
+    // save to db
     await this.prisma.pdfConversion.update({
-      where: { id: conversion.id },
+      where: { id: conversionId },
       data: {
         status: 'COMPLETED',
         totalPages: pages.length,
-        pages: {
-          deleteMany: {}, // xoá trang của lần chạy trước (nếu có)
-          create: pages.map((page) => ({
-            pageNumber: page.pageNumber,
-            key: pageKey(conversion.id, page.pageNumber),
-            size: page.image.length,
-          })),
-        },
+        pages: { deleteMany: {}, create: pages },
       },
     });
-
-    return { totalPages: pages.length };
   }
 
   @OnWorkerEvent('active')
-  onActive(job: Job) {
-    console.log('job active', job.id);
+  onActive(job: PdfJob) {
+    console.log(`pdf job ${job.id} active`);
   }
 
   @OnWorkerEvent('completed')
-  onComplete(job: Job) {
-    console.log('job completed', job.id);
+  onCompleted(job: PdfJob) {
+    console.log(`pdf job ${job.id} completed`);
   }
 
   @OnWorkerEvent('failed')
   async onFailed(job: PdfJob, error: Error) {
-    console.log(
-      `job failed ${job.id} (times: ${job.attemptsMade}): ${error.message}`,
-    );
+    console.log(`pdf job ${job.id} failed: ${error.message}`);
+    if (!job.finishedOn) return;
 
-    const noMoreRetry =
-      error instanceof UnrecoverableError ||
-      job.attemptsMade >= (job.opts.attempts ?? 1);
-    if (!noMoreRetry) return;
-
-    await this.prisma.pdfConversion.update({
+    await this.prisma.pdfConversion.updateMany({
       where: { id: job.data.conversionId },
       data: { status: 'FAILED', error: error.message },
     });

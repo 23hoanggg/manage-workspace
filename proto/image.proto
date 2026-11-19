@@ -8,11 +8,14 @@ service JobService {
   rpc GetJob(JobIdRequest) returns (Job);
   rpc GetEditorData(JobIdRequest) returns (EditorData);
   rpc UpdateItem(UpdateItemRequest) returns (EditorItem);
+  rpc UpdateJob(UpdateJobRequest) returns (Job);
   rpc DeleteJob(JobIdRequest) returns (DeleteJobResponse);
 }
 
 service ShelfService {
   rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse);
+  rpc UpdateShelf(UpdateShelfRequest) returns (Shelf);
+  rpc DeleteShelf(ShelfIdRequest) returns (DeleteShelfResponse);
 }
 
 service ProductService {
@@ -111,4 +114,28 @@ message Product {
 
 message ListProductsResponse {
   repeated Product products = 1;
+}
+
+// ===== Sửa / xoá job và kệ (chỉ admin, gateway kiểm tra quyền) =====
+
+message UpdateJobRequest {
+  string id = 1;
+  string name = 2;
+  optional string description = 3;
+}
+
+message UpdateShelfRequest {
+  string job_id = 1;
+  string shelf_id = 2;
+  string name = 3;
+}
+
+message ShelfIdRequest {
+  string job_id = 1;
+  string shelf_id = 2;
+}
+
+message DeleteShelfResponse {
+  string id = 1;
+  string message = 2;
 }

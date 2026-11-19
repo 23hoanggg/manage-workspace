@@ -23,7 +23,6 @@ import {
   ConversionStatus,
   type PdfServiceClient,
 } from '../../../../proto/generated/pdf.js';
-import { Roles } from '../auth/roles.decorator.js';
 import { UserMetadata } from '../auth/user.decorator.js';
 
 const MAX_FILES = 10;
@@ -43,8 +42,8 @@ export class PdfController implements OnModuleInit {
     this.pdfService = this.client.getService<PdfServiceClient>('PdfService');
   }
 
+  // Upload PDF:
   @Post('to-images')
-  @Roles(['admin'])
   @UseInterceptors(
     FilesInterceptor('files', MAX_FILES, {
       limits: { fileSize: MAX_FILE_SIZE_MB * 1024 * 1024 },
@@ -103,8 +102,8 @@ export class PdfController implements OnModuleInit {
     );
   }
 
+  // Xoá PDF: user xoá được file của mình (pdf-service tự chặn file của người khác), admin xoá được tất cả
   @Delete(':id')
-  @Roles(['admin'])
   @HttpCode(204)
   async remove(@Param('id') id: string, @UserMetadata() metadata: Metadata) {
     await firstValueFrom(this.pdfService.deleteConversion({ id }, metadata));
@@ -115,18 +114,18 @@ export class PdfController implements OnModuleInit {
     return firstValueFrom(this.pdfService.getConversion({ id }, metadata));
   }
 
-  // Kiểm tra đăng nhập xong thì chuyển trình duyệt sang link S3 (presigned URL):
-  // ảnh tải thẳng từ S3, không đi qua gateway / pdf-service
+  // get s3 img
   @Get(':id/pages/:page')
   @Redirect()
   async pageImage(
     @Param('id') id: string,
     @Param('page', ParseIntPipe) page: number,
+    @Query('download') download: string | undefined, // ?download=true → tải về
     @UserMetadata() metadata: Metadata,
   ) {
     const { url } = await firstValueFrom(
       this.pdfService.getPageImageUrl(
-        { conversionId: id, pageNumber: page },
+        { conversionId: id, pageNumber: page, download: download === 'true' },
         metadata,
       ),
     );

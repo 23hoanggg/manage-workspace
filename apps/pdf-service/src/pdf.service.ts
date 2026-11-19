@@ -8,22 +8,18 @@ import type {
   Conversion,
   ConversionStatus,
   CreateConversionsResponse,
+  GetPageImageUrlRequest,
   ListConversionsRequest,
   ListConversionsResponse,
   PageImageUrl,
   UploadedFile,
 } from '../../../proto/generated/pdf.js';
 import { PrismaService } from './database/prisma.service.js';
-import type { PdfConversion, Prisma } from './generated/prisma/client.js';
-import { S3Service } from './s3.service.js';
-import { conversionFolder, originalKey } from './storage-keys.js';
+import type { PdfConversion, PdfPage } from './generated/prisma/client.js';
+import { pdfFolder, S3Service } from './s3.service.js';
 
-type DbStatus = PdfConversion['status'];
-
-function toConversion(
-  row: PdfConversion,
-  pages: Conversion['pages'] = [],
-): Conversion {
+// DB → message Conversion trong proto
+function toConversion(row: PdfConversion, pages: PdfPage[] = []): Conversion {
   return {
     id: row.id,
     originalName: row.originalName,
@@ -33,7 +29,10 @@ function toConversion(
     createdById: row.createdById ?? undefined,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-    pages,
+    pages: pages.map((page) => ({
+      pageNumber: page.pageNumber,
+      size: page.size,
+    })),
   };
 }
 
@@ -45,27 +44,42 @@ function notFound(message: string) {
 export class PdfService {
   constructor(
     @InjectQueue('pdf_queue') private readonly pdfQueue: Queue,
+    @InjectQueue('runpod_queue') private readonly runpodQueue: Queue,
     private readonly prisma: PrismaService,
     private readonly s3: S3Service,
   ) {}
 
+  // create job convert
   async create(
     files: UploadedFile[],
-    createdById?: string,
+    createdById: string,
   ): Promise<CreateConversionsResponse> {
-    const conversions = await Promise.all(
-      files.map(async (file) => {
-        // Tự sinh id trước để biết key S3 (pdf/<id>/original.pdf) trước khi upload
-        const id = randomUUID();
-        const fileKey = originalKey(id);
-        await this.s3.upload(fileKey, file.content, 'application/pdf');
+    const conversions = files.map((file) => {
+      const id = randomUUID();
+      return {
+        id,
+        originalName: file.originalName,
+        fileKey: `${pdfFolder(id)}`,
+        // fileKey: `${pdfFolder(id)}original.pdf`,
+        createdById,
+      };
+    });
 
-        return this.prisma.pdfConversion.create({
-          data: { id, originalName: file.originalName, fileKey, createdById },
-        });
-      }),
+    // upload all to s3
+    await Promise.all(
+      conversions.map((conversion, i) =>
+        this.s3.putObject(
+          conversion.fileKey,
+          files[i].content,
+          'application/pdf',
+        ),
+      ),
     );
 
+    // save db
+    await this.prisma.pdfConversion.createMany({ data: conversions });
+
+    // add pdf job to queue
     await this.pdfQueue.addBulk(
       conversions.map((conversion) => ({
         name: 'process-pdf',
@@ -74,29 +88,42 @@ export class PdfService {
       })),
     );
 
+    // add runpod job to queue
+    await this.runpodQueue.addBulk(
+      conversions.map((conversion) => ({
+        name: 'analyze-pdf',
+        data: { fileId: conversion.id, key: conversion.fileKey },
+      })),
+    );
+
     return { ids: conversions.map((conversion) => conversion.id) };
   }
 
+  // get jobs + pagination + filter
   async findAll(
     request: ListConversionsRequest,
+    userId: string,
   ): Promise<ListConversionsResponse> {
     const page = request.page || 1;
     const pageSize = request.pageSize || 20;
 
-    const where: Prisma.PdfConversionWhereInput = {
-      status: request.status as DbStatus | undefined,
+    const where = {
+      createdById: userId,
+      status: request.status as PdfConversion['status'] | undefined,
       originalName: request.search
-        ? { contains: request.search, mode: 'insensitive' }
+        ? { contains: request.search, mode: 'insensitive' as const }
         : undefined,
     };
 
-    const rows = await this.prisma.pdfConversion.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    });
-    const total = await this.prisma.pdfConversion.count({ where });
+    const [rows, total] = await Promise.all([
+      this.prisma.pdfConversion.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.pdfConversion.count({ where }),
+    ]);
 
     return {
       conversions: rows.map((row) => toConversion(row)),
@@ -106,37 +133,45 @@ export class PdfService {
     };
   }
 
-  async findOne(id: string): Promise<Conversion> {
-    const row = await this.prisma.pdfConversion.findUnique({
-      where: { id },
+  // get job
+  async findOne(id: string, userId: string): Promise<Conversion> {
+    const row = await this.prisma.pdfConversion.findFirst({
+      where: { id, createdById: userId },
       include: { pages: { orderBy: { pageNumber: 'asc' } } },
     });
     if (!row) throw notFound('Conversion not found');
 
-    const pages = row.pages.map((page) => ({
-      pageNumber: page.pageNumber,
-      size: page.size,
-    }));
-    return toConversion(row, pages);
+    return toConversion(row, row.pages);
   }
 
-  // Trả link tạm thời (presigned URL) để trình duyệt tải ảnh thẳng từ S3
+  // get link presigned img
   async getPageImageUrl(
-    conversionId: string,
-    pageNumber: number,
+    request: GetPageImageUrlRequest,
+    userId: string,
   ): Promise<PageImageUrl> {
-    const page = await this.prisma.pdfPage.findUnique({
-      where: { conversionId_pageNumber: { conversionId, pageNumber } },
+    const page = await this.prisma.pdfPage.findFirst({
+      where: {
+        conversionId: request.conversionId,
+        pageNumber: request.pageNumber,
+        conversion: { createdById: userId },
+      },
     });
     if (!page) throw notFound('Page not found');
 
-    return { url: await this.s3.getUrl(page.key) };
+    const downloadName = request.download
+      ? `page-${page.pageNumber}.jpg`
+      : undefined;
+    return { url: await this.s3.getPresignedUrl(page.key, { downloadName }) };
   }
 
-  async remove(id: string): Promise<void> {
-    const row = await this.prisma.pdfConversion.findUnique({ where: { id } });
+  // delete s3 + job
+  async remove(id: string, userId: string): Promise<void> {
+    const row = await this.prisma.pdfConversion.findFirst({
+      where: { id, createdById: userId },
+    });
     if (!row) throw notFound('Conversion not found');
 
+    // worker is processing this file → block delete
     if (row.status === 'PROCESSING') {
       throw new RpcException({
         code: status.FAILED_PRECONDITION,
@@ -144,8 +179,9 @@ export class PdfService {
       });
     }
 
+    // delete s3 (pdf + img) → queue job → db
+    await this.s3.deleteFolder(pdfFolder(id));
     await this.pdfQueue.remove(id);
     await this.prisma.pdfConversion.delete({ where: { id } });
-    await this.s3.deleteFolder(conversionFolder(id)); // file gốc + mọi ảnh trang
   }
 }

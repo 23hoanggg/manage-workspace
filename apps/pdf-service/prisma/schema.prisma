@@ -18,7 +18,7 @@ enum ConversionStatus {
 model PdfConversion {
   id           String           @id @default(cuid())
   originalName String
-  fileKey      String // key của file PDF gốc trên S3, vd. pdf/<id>/original.pdf
+  fileKey      String
   status       ConversionStatus @default(PENDING)
   totalPages   Int?
   error        String?
@@ -37,7 +37,7 @@ model PdfConversion {
 model PdfPage {
   id         String @id @default(cuid())
   pageNumber Int
-  key        String // key ảnh trang trên S3, vd. pdf/<id>/pages/page-1.jpg
+  key        String
   size       Int
 
   conversionId String

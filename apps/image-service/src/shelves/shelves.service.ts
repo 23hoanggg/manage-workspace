@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  DeleteShelfResponse,
   ListShelvesResponse,
   Shelf,
+  UpdateShelfRequest,
 } from '../../../../proto/generated/image.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { notFound } from '../not-found.js';
@@ -44,5 +46,29 @@ export class ShelvesService {
       orderBy: { createdAt: 'desc' },
     });
     return { shelves: shelves.map(toShelf) };
+  }
+
+  async update(request: UpdateShelfRequest): Promise<Shelf> {
+    await this.findShelf(request.jobId, request.shelfId);
+    const shelf = await this.prisma.shelf.update({
+      where: { id: request.shelfId },
+      data: { name: request.name },
+    });
+    return toShelf(shelf);
+  }
+
+  // Xoá kệ
+  async remove(jobId: string, shelfId: string): Promise<DeleteShelfResponse> {
+    await this.findShelf(jobId, shelfId);
+    await this.prisma.shelf.delete({ where: { id: shelfId } });
+    return { id: shelfId, message: 'Shelf deleted successfully!' };
+  }
+
+  private async findShelf(jobId: string, shelfId: string) {
+    const shelf = await this.prisma.shelf.findFirst({
+      where: { id: shelfId, jobId },
+      select: { id: true },
+    });
+    if (!shelf) throw notFound('Shelf not found');
   }
 }

@@ -6,18 +6,37 @@ service PdfService {
   rpc CreateConversions(CreateConversionsRequest) returns (CreateConversionsResponse);
   rpc ListConversions(ListConversionsRequest) returns (ListConversionsResponse);
   rpc GetConversion(GetConversionRequest) returns (Conversion);
-  rpc GetPageImageUrl(GetPageImageRequest) returns (PageImageUrl);
+  rpc GetPageImageUrl(GetPageImageUrlRequest) returns (PageImageUrl);
   rpc DeleteConversion(DeleteConversionRequest) returns (Empty);
 }
 
 message Empty {}
 
-// Trạng thái của 1 file PDF (FE nhận dạng chuỗi, vd. "COMPLETED")
+//pdf status
 enum ConversionStatus {
   PENDING = 0;
   PROCESSING = 1;
   COMPLETED = 2;
   FAILED = 3;
+}
+
+// pdf upload
+message Conversion {
+  string id = 1;
+  string original_name = 2;
+  ConversionStatus status = 3;
+  optional int32 total_pages = 4;
+  optional string error = 5;
+  optional string created_by_id = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  repeated Page pages = 9;
+}
+
+// page convert
+message Page {
+  int32 page_number = 1;
+  int32 size = 2;
 }
 
 message UploadedFile {
@@ -31,24 +50,6 @@ message CreateConversionsRequest {
 
 message CreateConversionsResponse {
   repeated string ids = 1;
-}
-
-message Page {
-  int32 page_number = 1;
-  reserved 2; // trước là url (ảnh giờ lấy qua GetPageImageUrl)
-  int32 size = 3;
-}
-
-message Conversion {
-  string id = 1;
-  string original_name = 2;
-  ConversionStatus status = 3;
-  optional int32 total_pages = 4;
-  optional string error = 5;
-  optional string created_by_id = 6;
-  string created_at = 7;
-  string updated_at = 8;
-  repeated Page pages = 9;
 }
 
 message ListConversionsRequest {
@@ -69,12 +70,13 @@ message GetConversionRequest {
   string id = 1;
 }
 
-message GetPageImageRequest {
+message GetPageImageUrlRequest {
   string conversion_id = 1;
   int32 page_number = 2;
+  bool download = 3;
 }
 
-// Link tạm thời (presigned URL) tới ảnh trang trên S3
+// presigned url
 message PageImageUrl {
   string url = 1;
 }

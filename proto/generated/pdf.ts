@@ -13,7 +13,7 @@ export const protobufPackage = "pdf";
 
 export const protobufFileName = "pdf.proto";
 
-/** Trạng thái của 1 file PDF (FE nhận dạng chuỗi, vd. "COMPLETED") */
+/** pdf status */
 export enum ConversionStatus {
   PENDING = "PENDING",
   PROCESSING = "PROCESSING",
@@ -23,6 +23,25 @@ export enum ConversionStatus {
 }
 
 export interface Empty {
+}
+
+/** pdf upload */
+export interface Conversion {
+  id: string;
+  originalName: string;
+  status: ConversionStatus;
+  totalPages?: number | undefined;
+  error?: string | undefined;
+  createdById?: string | undefined;
+  createdAt: string;
+  updatedAt: string;
+  pages: Page[];
+}
+
+/** page convert */
+export interface Page {
+  pageNumber: number;
+  size: number;
 }
 
 export interface UploadedFile {
@@ -36,23 +55,6 @@ export interface CreateConversionsRequest {
 
 export interface CreateConversionsResponse {
   ids: string[];
-}
-
-export interface Page {
-  pageNumber: number;
-  size: number;
-}
-
-export interface Conversion {
-  id: string;
-  originalName: string;
-  status: ConversionStatus;
-  totalPages?: number | undefined;
-  error?: string | undefined;
-  createdById?: string | undefined;
-  createdAt: string;
-  updatedAt: string;
-  pages: Page[];
 }
 
 export interface ListConversionsRequest {
@@ -73,12 +75,13 @@ export interface GetConversionRequest {
   id: string;
 }
 
-export interface GetPageImageRequest {
+export interface GetPageImageUrlRequest {
   conversionId: string;
   pageNumber: number;
+  download: boolean;
 }
 
-/** Link tạm thời (presigned URL) tới ảnh trang trên S3 */
+/** presigned url */
 export interface PageImageUrl {
   url: string;
 }
@@ -96,7 +99,7 @@ export interface PdfServiceClient {
 
   getConversion(request: GetConversionRequest, metadata?: Metadata): Observable<Conversion>;
 
-  getPageImageUrl(request: GetPageImageRequest, metadata?: Metadata): Observable<PageImageUrl>;
+  getPageImageUrl(request: GetPageImageUrlRequest, metadata?: Metadata): Observable<PageImageUrl>;
 
   deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Observable<Empty>;
 }
@@ -118,7 +121,7 @@ export interface PdfServiceController {
   ): Promise<Conversion> | Observable<Conversion> | Conversion;
 
   getPageImageUrl(
-    request: GetPageImageRequest,
+    request: GetPageImageUrlRequest,
     metadata?: Metadata,
   ): Promise<PageImageUrl> | Observable<PageImageUrl> | PageImageUrl;
 

@@ -108,6 +108,28 @@ export interface ListProductsResponse {
   products: Product[];
 }
 
+export interface UpdateJobRequest {
+  id: string;
+  name: string;
+  description?: string | undefined;
+}
+
+export interface UpdateShelfRequest {
+  jobId: string;
+  shelfId: string;
+  name: string;
+}
+
+export interface ShelfIdRequest {
+  jobId: string;
+  shelfId: string;
+}
+
+export interface DeleteShelfResponse {
+  id: string;
+  message: string;
+}
+
 export const IMAGE_PACKAGE_NAME = "image";
 
 export interface JobServiceClient {
@@ -120,6 +142,8 @@ export interface JobServiceClient {
   getEditorData(request: JobIdRequest, metadata?: Metadata): Observable<EditorData>;
 
   updateItem(request: UpdateItemRequest, metadata?: Metadata): Observable<EditorItem>;
+
+  updateJob(request: UpdateJobRequest, metadata?: Metadata): Observable<Job>;
 
   deleteJob(request: JobIdRequest, metadata?: Metadata): Observable<DeleteJobResponse>;
 }
@@ -141,6 +165,8 @@ export interface JobServiceController {
     metadata?: Metadata,
   ): Promise<EditorItem> | Observable<EditorItem> | EditorItem;
 
+  updateJob(request: UpdateJobRequest, metadata?: Metadata): Promise<Job> | Observable<Job> | Job;
+
   deleteJob(
     request: JobIdRequest,
     metadata?: Metadata,
@@ -149,7 +175,15 @@ export interface JobServiceController {
 
 export function JobServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["listJobs", "createJob", "getJob", "getEditorData", "updateItem", "deleteJob"];
+    const grpcMethods: string[] = [
+      "listJobs",
+      "createJob",
+      "getJob",
+      "getEditorData",
+      "updateItem",
+      "updateJob",
+      "deleteJob",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("JobService", method)(constructor.prototype[method], method, descriptor);
@@ -168,6 +202,10 @@ export const JOB_SERVICE_NAME = "JobService";
 
 export interface ShelfServiceClient {
   listShelves(request: ListShelvesRequest, metadata?: Metadata): Observable<ListShelvesResponse>;
+
+  updateShelf(request: UpdateShelfRequest, metadata?: Metadata): Observable<Shelf>;
+
+  deleteShelf(request: ShelfIdRequest, metadata?: Metadata): Observable<DeleteShelfResponse>;
 }
 
 export interface ShelfServiceController {
@@ -175,11 +213,18 @@ export interface ShelfServiceController {
     request: ListShelvesRequest,
     metadata?: Metadata,
   ): Promise<ListShelvesResponse> | Observable<ListShelvesResponse> | ListShelvesResponse;
+
+  updateShelf(request: UpdateShelfRequest, metadata?: Metadata): Promise<Shelf> | Observable<Shelf> | Shelf;
+
+  deleteShelf(
+    request: ShelfIdRequest,
+    metadata?: Metadata,
+  ): Promise<DeleteShelfResponse> | Observable<DeleteShelfResponse> | DeleteShelfResponse;
 }
 
 export function ShelfServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["listShelves"];
+    const grpcMethods: string[] = ["listShelves", "updateShelf", "deleteShelf"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("ShelfService", method)(constructor.prototype[method], method, descriptor);

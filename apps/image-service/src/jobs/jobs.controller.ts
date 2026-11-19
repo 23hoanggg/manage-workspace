@@ -6,12 +6,10 @@ import {
   type JobServiceController,
   JobServiceControllerMethods,
   type UpdateItemRequest,
+  type UpdateJobRequest,
 } from '../../../../proto/generated/image.js';
 import { JobsService } from './jobs.service.js';
 
-// [Bước 4] Nhận cuộc gọi gRPC từ gateway (thay cho @Get/@Post trước đây)
-// Mỗi hàm = 1 rpc trong service JobService (proto/image.proto)
-// Không kiểm tra đăng nhập/role: gateway đã làm ở bước 1, 2
 @Controller()
 @JobServiceControllerMethods()
 export class JobsController implements JobServiceController {
@@ -22,7 +20,7 @@ export class JobsController implements JobServiceController {
   }
 
   createJob(request: CreateJobRequest, metadata: Metadata) {
-    const userId = metadata.get('user-id')[0] as string; // ai tạo job (gateway gửi kèm)
+    const userId = metadata.get('user-id')[0] as string;
     return this.jobsService.create(request, userId);
   }
 
@@ -36,6 +34,10 @@ export class JobsController implements JobServiceController {
 
   updateItem(request: UpdateItemRequest) {
     return this.jobsService.updateItem(request);
+  }
+
+  updateJob(request: UpdateJobRequest) {
+    return this.jobsService.update(request);
   }
 
   deleteJob(request: JobIdRequest) {

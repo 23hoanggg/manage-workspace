@@ -77,7 +77,7 @@ $ pnpm format                 # prettier
 - File PDF lưu trên S3 (dev: RustFS, giao diện `http://localhost:9001/rustfs/console/`, đăng nhập `rustfsadmin` / `rustfsadmin`).
   Lần đầu chạy phải tạo bucket `manage-pdf` trên giao diện đó.
   Key: `pdf/<id>/original.pdf` (file gốc), `pdf/<id>/pages/page-N.jpg` (ảnh trang). DB chỉ lưu key.
-- Chuyển sang AWS S3 thật: trong `apps/pdf-service/.env` xoá `S3_ENDPOINT`, điền `AWS_REGION`, `S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` thật.
+- Chuyển sang AWS S3 thật: trong `apps/pdf-service/.env` xoá `S3_ENDPOINT`, điền `AWS_DEFAULT_REGION`, `AWS_S3_DEFAULT_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` thật.
 - `pnpm test` có test tích hợp S3 (`s3.service.spec.ts`), cần RustFS đang chạy.
 - Chỉ mở cổng gateway (8080) ra ngoài; các service tin thông tin user do gateway gửi sang.
 

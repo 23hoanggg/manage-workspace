@@ -4,40 +4,45 @@ import {
   type CreateConversionsRequest,
   type DeleteConversionRequest,
   type GetConversionRequest,
-  type GetPageImageRequest,
+  type GetPageImageUrlRequest,
   type ListConversionsRequest,
   type PdfServiceController,
   PdfServiceControllerMethods,
 } from '../../../proto/generated/pdf.js';
 import { PdfService } from './pdf.service.js';
 
+function getUserId(metadata: Metadata) {
+  return metadata.get('user-id')[0] as string;
+}
+
 @Controller()
 @PdfServiceControllerMethods()
 export class PdfController implements PdfServiceController {
   constructor(private readonly pdfService: PdfService) {}
 
+  // create job
   createConversions(request: CreateConversionsRequest, metadata: Metadata) {
-    const userId = metadata.get('user-id')[0] as string;
-    return this.pdfService.create(request.files, userId);
+    return this.pdfService.create(request.files, getUserId(metadata));
   }
 
-  listConversions(request: ListConversionsRequest) {
-    return this.pdfService.findAll(request);
+  // get jobs
+  listConversions(request: ListConversionsRequest, metadata: Metadata) {
+    return this.pdfService.findAll(request, getUserId(metadata));
   }
 
-  getConversion(request: GetConversionRequest) {
-    return this.pdfService.findOne(request.id);
+  // get job
+  getConversion(request: GetConversionRequest, metadata: Metadata) {
+    return this.pdfService.findOne(request.id, getUserId(metadata));
   }
 
-  getPageImageUrl(request: GetPageImageRequest) {
-    return this.pdfService.getPageImageUrl(
-      request.conversionId,
-      request.pageNumber,
-    );
+  // get link img
+  getPageImageUrl(request: GetPageImageUrlRequest, metadata: Metadata) {
+    return this.pdfService.getPageImageUrl(request, getUserId(metadata));
   }
 
-  async deleteConversion(request: DeleteConversionRequest) {
-    await this.pdfService.remove(request.id);
+  // delete job
+  async deleteConversion(request: DeleteConversionRequest, metadata: Metadata) {
+    await this.pdfService.remove(request.id, getUserId(metadata));
     return {};
   }
 }
