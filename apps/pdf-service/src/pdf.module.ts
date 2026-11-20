@@ -8,6 +8,7 @@ import { PrismaModule } from './database/prisma.module.js';
 import { S3Service } from './s3.service.js';
 import { RunpodService } from './runpod.service.js';
 import { RunpodProcessor } from './runpod.processor.js';
+import { RunpodPollProcessor } from './runpod-poll.processor.js';
 
 // redis
 const redis = {
@@ -27,11 +28,21 @@ const runpodQueue: RegisterQueueOptions = {
   defaultJobOptions: { attempts: 3, backoff: { type: 'fixed', delay: 50000 } },
 };
 
+// runpod poll queue
+const runpodPollQueue: RegisterQueueOptions = {
+  name: 'runpod_poll_queue',
+  defaultJobOptions: {
+    removeOnComplete: true,
+    attempts: 3,
+    backoff: { type: 'fixed', delay: 5000 },
+  },
+};
+
 @Module({
   imports: [
     PrismaModule,
     BullModule.forRoot({ connection: redis }),
-    BullModule.registerQueue(pdfQueue, runpodQueue),
+    BullModule.registerQueue(pdfQueue, runpodQueue, runpodPollQueue),
   ],
   controllers: [PdfController],
   providers: [
@@ -41,6 +52,7 @@ const runpodQueue: RegisterQueueOptions = {
     S3Service,
     RunpodService,
     RunpodProcessor,
+    RunpodPollProcessor,
   ],
 })
 export class PdfModule {}

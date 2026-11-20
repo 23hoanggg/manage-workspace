@@ -44,7 +44,7 @@ export class PdfProcessor extends WorkerHost {
     // upload img s3
     const pages: { pageNumber: number; key: string; size: number }[] = [];
     for (const { pageNumber, image } of images) {
-      const key = `${pdfFolder(conversionId)}pages/page-${pageNumber}.jpg`;
+      const key = `${pdfFolder(conversionId)}page-${pageNumber}.jpg`;
       await this.s3.putObject(key, image, 'image/jpeg');
       pages.push({ pageNumber, key, size: image.length });
     }
@@ -62,17 +62,19 @@ export class PdfProcessor extends WorkerHost {
 
   @OnWorkerEvent('active')
   onActive(job: PdfJob) {
-    console.log(`pdf job ${job.id} active`);
+    console.log(`[pdf_queue] file ${job.id}: converting`);
   }
 
   @OnWorkerEvent('completed')
   onCompleted(job: PdfJob) {
-    console.log(`pdf job ${job.id} completed`);
+    console.log(`[pdf_queue] file ${job.id}: converted`);
   }
 
   @OnWorkerEvent('failed')
   async onFailed(job: PdfJob, error: Error) {
-    console.log(`pdf job ${job.id} failed: ${error.message}`);
+    console.error(
+      `[pdf_queue] file ${job.id}: convert failed (attempt ${job.attemptsMade}/${job.opts.attempts}): ${error.message}`,
+    );
     if (!job.finishedOn) return;
 
     await this.prisma.pdfConversion.updateMany({

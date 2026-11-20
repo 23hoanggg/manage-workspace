@@ -16,7 +16,7 @@ import type {
 } from '../../../proto/generated/pdf.js';
 import { PrismaService } from './database/prisma.service.js';
 import type { PdfConversion, PdfPage } from './generated/prisma/client.js';
-import { pdfFolder, S3Service } from './s3.service.js';
+import { pdfFolder, removeBasePath, S3Service } from './s3.service.js';
 
 // DB → message Conversion trong proto
 function toConversion(row: PdfConversion, pages: PdfPage[] = []): Conversion {
@@ -59,8 +59,7 @@ export class PdfService {
       return {
         id,
         originalName: file.originalName,
-        fileKey: `${pdfFolder(id)}`,
-        // fileKey: `${pdfFolder(id)}original.pdf`,
+        fileKey: `${pdfFolder(id)}original.pdf`,
         createdById,
       };
     });
@@ -92,7 +91,10 @@ export class PdfService {
     await this.runpodQueue.addBulk(
       conversions.map((conversion) => ({
         name: 'analyze-pdf',
-        data: { fileId: conversion.id, key: conversion.fileKey },
+        data: {
+          file_id: conversion.id,
+          file_path: removeBasePath(conversion.fileKey),
+        },
       })),
     );
 

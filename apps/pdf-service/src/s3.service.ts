@@ -11,10 +11,14 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 const BUCKET = process.env.AWS_S3_DEFAULT_BUCKET;
 const BASE_PATH = process.env.AWS_S3_BASE_PATH;
 
-// key path (file_uri)
+// folder path
 export function pdfFolder(conversionId: string) {
-  // return [BASE_PATH, 'pdf', conversionId].filter(Boolean).join('/') + '/';
-  return ['pdf', conversionId].filter(Boolean).join('/');
+  return [BASE_PATH, 'pdf', conversionId].filter(Boolean).join('/') + '/';
+}
+
+// input path
+export function removeBasePath(key: string) {
+  return BASE_PATH ? key.replace(`${BASE_PATH}/`, '') : key;
 }
 
 type PresignOptions = {
@@ -68,7 +72,10 @@ export class S3Service {
   // delete folder
   async deleteFolder(prefix: string) {
     const listObjectsResult = await this.client.send(
-      new ListObjectsV2Command({ Bucket: BUCKET, Prefix: prefix }),
+      new ListObjectsV2Command({
+        Bucket: BUCKET,
+        Prefix: prefix,
+      }),
     );
     const objects = listObjectsResult.Contents ?? [];
     if (objects.length === 0) return;

@@ -10,13 +10,15 @@ const endpoint = runpod.endpoint(process.env.RUNPOD_ENDPOINT_IDS!)!;
 @Injectable()
 export class RunpodService {
   // send input
-  async run(fileId: string, fileUri: string): Promise<string> {
+  async run(file_path: string): Promise<string> {
     const requestData: EndpointInputPayload = {
       input: {
-        file_id: fileId,
-        file_uri: fileUri,
+        file_path,
+        document_type: '設備表',
+        contract_type: '契約',
       },
     };
+    console.log('[input]: ', requestData);
     const { id } = await endpoint.run(requestData);
     if (!id) throw new Error('RunPod /run failed');
     return id;

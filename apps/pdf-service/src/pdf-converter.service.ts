@@ -1,5 +1,17 @@
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { pdf } from 'pdf-to-img';
+
+// xu ly warning: wasm -> anh trang
+const requireFromRoot = createRequire(path.join(process.cwd(), 'package.json'));
+const requireFromPdfToImg = createRequire(
+  requireFromRoot.resolve('pdf-to-img'),
+);
+const pdfjsDir = path.dirname(
+  requireFromPdfToImg.resolve('pdfjs-dist/package.json'),
+);
+const wasmUrl = path.join(pdfjsDir, 'wasm') + path.sep;
 
 export interface PageImage {
   pageNumber: number;
@@ -9,7 +21,11 @@ export interface PageImage {
 @Injectable()
 export class PdfConverterService {
   async convertPdfToImages(buffer: Buffer): Promise<PageImage[]> {
-    const document = await pdf(buffer, { scale: 2, format: 'jpeg' });
+    const document = await pdf(buffer, {
+      scale: 2,
+      format: 'jpeg',
+      docInitParams: { wasmUrl },
+    });
     try {
       const pages: PageImage[] = [];
       let pageNumber = 1;
