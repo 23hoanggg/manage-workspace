@@ -5,17 +5,16 @@ import {
   WorkerHost,
 } from '@nestjs/bullmq';
 import { Job, Queue } from 'bullmq';
+import { QUEUE } from '../queues.js';
 import { RunpodService } from './runpod.service.js';
+import type { RunpodJobData, RunpodPollJobData } from './runpod.types.js';
 
-type RunpodJob = Job<{
-  file_id: string;
-  file_path: string;
-}>;
+type RunpodJob = Job<RunpodJobData>;
 
-@Processor('runpod_queue')
+@Processor(QUEUE.RUNPOD)
 export class RunpodProcessor extends WorkerHost {
   constructor(
-    @InjectQueue('runpod_poll_queue') private readonly pollQueue: Queue,
+    @InjectQueue(QUEUE.RUNPOD_POLL) private readonly pollQueue: Queue,
     private readonly runpod: RunpodService,
   ) {
     super();
@@ -29,11 +28,11 @@ export class RunpodProcessor extends WorkerHost {
       `[runpod_queue] file ${file_id}: =>  runpod job ${runpodJobId}`,
     );
 
-    await this.pollQueue.add(
-      'poll-status',
-      { file_id, runpodJobId },
-      { delay: 5000, removeOnComplete: true },
-    );
+    const pollData: RunpodPollJobData = { file_id, runpodJobId };
+    await this.pollQueue.add('poll-status', pollData, {
+      delay: 5000,
+      removeOnComplete: true,
+    });
   }
 
   @OnWorkerEvent('failed')

@@ -8,7 +8,7 @@ import {
   type ListConversionsRequest,
   type PdfServiceController,
   PdfServiceControllerMethods,
-} from '../../../proto/generated/pdf.js';
+} from '../../../../proto/generated/pdf.js';
 import { PdfService } from './pdf.service.js';
 
 function getUserId(metadata: Metadata) {

@@ -398,7 +398,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   PdfConversion: 'PdfConversion',
-  PdfPage: 'PdfPage'
+  PdfPage: 'PdfPage',
+  PdfDetail: 'PdfDetail',
+  PdfBox: 'PdfBox'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pdfConversion" | "pdfPage"
+    modelProps: "pdfConversion" | "pdfPage" | "pdfDetail" | "pdfBox"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -566,6 +568,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PdfDetail: {
+      payload: Prisma.$PdfDetailPayload<ExtArgs>
+      fields: Prisma.PdfDetailFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PdfDetailFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PdfDetailFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>
+        }
+        findFirst: {
+          args: Prisma.PdfDetailFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PdfDetailFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>
+        }
+        findMany: {
+          args: Prisma.PdfDetailFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>[]
+        }
+        create: {
+          args: Prisma.PdfDetailCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>
+        }
+        createMany: {
+          args: Prisma.PdfDetailCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PdfDetailCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>[]
+        }
+        delete: {
+          args: Prisma.PdfDetailDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>
+        }
+        update: {
+          args: Prisma.PdfDetailUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>
+        }
+        deleteMany: {
+          args: Prisma.PdfDetailDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PdfDetailUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PdfDetailUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>[]
+        }
+        upsert: {
+          args: Prisma.PdfDetailUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfDetailPayload>
+        }
+        aggregate: {
+          args: Prisma.PdfDetailAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePdfDetail>
+        }
+        groupBy: {
+          args: Prisma.PdfDetailGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PdfDetailGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PdfDetailCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PdfDetailCountAggregateOutputType> | number
+        }
+      }
+    }
+    PdfBox: {
+      payload: Prisma.$PdfBoxPayload<ExtArgs>
+      fields: Prisma.PdfBoxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PdfBoxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PdfBoxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>
+        }
+        findFirst: {
+          args: Prisma.PdfBoxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PdfBoxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>
+        }
+        findMany: {
+          args: Prisma.PdfBoxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>[]
+        }
+        create: {
+          args: Prisma.PdfBoxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>
+        }
+        createMany: {
+          args: Prisma.PdfBoxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PdfBoxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>[]
+        }
+        delete: {
+          args: Prisma.PdfBoxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>
+        }
+        update: {
+          args: Prisma.PdfBoxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>
+        }
+        deleteMany: {
+          args: Prisma.PdfBoxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PdfBoxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PdfBoxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>[]
+        }
+        upsert: {
+          args: Prisma.PdfBoxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PdfBoxPayload>
+        }
+        aggregate: {
+          args: Prisma.PdfBoxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePdfBox>
+        }
+        groupBy: {
+          args: Prisma.PdfBoxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PdfBoxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PdfBoxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PdfBoxCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -614,7 +764,12 @@ export const PdfConversionScalarFieldEnum = {
   error: 'error',
   createdById: 'createdById',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  runpodJobStatus: 'runpodJobStatus',
+  fileOverall: 'fileOverall',
+  runpodJobId: 'runpodJobId',
+  outputError: 'outputError',
+  outputResult: 'outputResult'
 } as const
 
 export type PdfConversionScalarFieldEnum = (typeof PdfConversionScalarFieldEnum)[keyof typeof PdfConversionScalarFieldEnum]
@@ -631,6 +786,30 @@ export const PdfPageScalarFieldEnum = {
 export type PdfPageScalarFieldEnum = (typeof PdfPageScalarFieldEnum)[keyof typeof PdfPageScalarFieldEnum]
 
 
+export const PdfDetailScalarFieldEnum = {
+  id: 'id',
+  outputKey: 'outputKey',
+  overall: 'overall',
+  text: 'text',
+  conversionId: 'conversionId'
+} as const
+
+export type PdfDetailScalarFieldEnum = (typeof PdfDetailScalarFieldEnum)[keyof typeof PdfDetailScalarFieldEnum]
+
+
+export const PdfBoxScalarFieldEnum = {
+  id: 'id',
+  pageId: 'pageId',
+  x: 'x',
+  y: 'y',
+  width: 'width',
+  height: 'height',
+  detailId: 'detailId'
+} as const
+
+export type PdfBoxScalarFieldEnum = (typeof PdfBoxScalarFieldEnum)[keyof typeof PdfBoxScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -639,12 +818,29 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 export const NullsOrder = {
@@ -714,6 +910,34 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RunpodJobStatus'
+ */
+export type EnumRunpodJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RunpodJobStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RunpodJobStatus[]'
+ */
+export type ListEnumRunpodJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RunpodJobStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -883,6 +1107,8 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   pdfConversion?: Prisma.PdfConversionOmit
   pdfPage?: Prisma.PdfPageOmit
+  pdfDetail?: Prisma.PdfDetailOmit
+  pdfBox?: Prisma.PdfBoxOmit
 }
 
 /* Types for Logging */

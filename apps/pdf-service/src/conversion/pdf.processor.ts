@@ -1,13 +1,14 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job, UnrecoverableError } from 'bullmq';
 import { PdfConverterService } from './pdf-converter.service.js';
-import { PrismaService } from './database/prisma.service.js';
-import { pdfFolder, S3Service } from './s3.service.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { QUEUE } from '../queues.js';
+import { pdfFolder, S3Service } from '../storage/s3.service.js';
 
 type PdfJob = Job<{ conversionId: string }>;
 
 // pdf_queue: pdf (s3) → img per page → s3 → db
-@Processor('pdf_queue', { concurrency: 3 }) // max 3 pdf
+@Processor(QUEUE.PDF, { concurrency: 3 }) // max 3 pdf
 export class PdfProcessor extends WorkerHost {
   constructor(
     private readonly pdfConverter: PdfConverterService,

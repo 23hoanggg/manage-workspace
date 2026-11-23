@@ -27,3 +27,13 @@ export type PdfConversion = Prisma.PdfConversionModel
  * 
  */
 export type PdfPage = Prisma.PdfPageModel
+/**
+ * Model PdfDetail
+ * 
+ */
+export type PdfDetail = Prisma.PdfDetailModel
+/**
+ * Model PdfBox
+ * 
+ */
+export type PdfBox = Prisma.PdfBoxModel

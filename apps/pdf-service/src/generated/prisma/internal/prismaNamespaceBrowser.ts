@@ -52,7 +52,9 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   PdfConversion: 'PdfConversion',
-  PdfPage: 'PdfPage'
+  PdfPage: 'PdfPage',
+  PdfDetail: 'PdfDetail',
+  PdfBox: 'PdfBox'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -80,7 +82,12 @@ export const PdfConversionScalarFieldEnum = {
   error: 'error',
   createdById: 'createdById',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  runpodJobStatus: 'runpodJobStatus',
+  fileOverall: 'fileOverall',
+  runpodJobId: 'runpodJobId',
+  outputError: 'outputError',
+  outputResult: 'outputResult'
 } as const
 
 export type PdfConversionScalarFieldEnum = (typeof PdfConversionScalarFieldEnum)[keyof typeof PdfConversionScalarFieldEnum]
@@ -97,6 +104,30 @@ export const PdfPageScalarFieldEnum = {
 export type PdfPageScalarFieldEnum = (typeof PdfPageScalarFieldEnum)[keyof typeof PdfPageScalarFieldEnum]
 
 
+export const PdfDetailScalarFieldEnum = {
+  id: 'id',
+  outputKey: 'outputKey',
+  overall: 'overall',
+  text: 'text',
+  conversionId: 'conversionId'
+} as const
+
+export type PdfDetailScalarFieldEnum = (typeof PdfDetailScalarFieldEnum)[keyof typeof PdfDetailScalarFieldEnum]
+
+
+export const PdfBoxScalarFieldEnum = {
+  id: 'id',
+  pageId: 'pageId',
+  x: 'x',
+  y: 'y',
+  width: 'width',
+  height: 'height',
+  detailId: 'detailId'
+} as const
+
+export type PdfBoxScalarFieldEnum = (typeof PdfBoxScalarFieldEnum)[keyof typeof PdfBoxScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -105,12 +136,29 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 export const NullsOrder = {

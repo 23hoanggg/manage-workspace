@@ -6,35 +6,19 @@ import { status } from '@grpc/grpc-js';
 import { Queue } from 'bullmq';
 import type {
   Conversion,
-  ConversionStatus,
   CreateConversionsResponse,
   GetPageImageUrlRequest,
   ListConversionsRequest,
   ListConversionsResponse,
   PageImageUrl,
   UploadedFile,
-} from '../../../proto/generated/pdf.js';
-import { PrismaService } from './database/prisma.service.js';
-import type { PdfConversion, PdfPage } from './generated/prisma/client.js';
-import { pdfFolder, removeBasePath, S3Service } from './s3.service.js';
-
-// DB → message Conversion trong proto
-function toConversion(row: PdfConversion, pages: PdfPage[] = []): Conversion {
-  return {
-    id: row.id,
-    originalName: row.originalName,
-    status: row.status as ConversionStatus,
-    totalPages: row.totalPages ?? undefined,
-    error: row.error ?? undefined,
-    createdById: row.createdById ?? undefined,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-    pages: pages.map((page) => ({
-      pageNumber: page.pageNumber,
-      size: page.size,
-    })),
-  };
-}
+} from '../../../../proto/generated/pdf.js';
+import { PrismaService } from '../database/prisma.service.js';
+import type { PdfConversion } from '../generated/prisma/client.js';
+import { QUEUE } from '../queues.js';
+import { RunpodService } from '../runpod/runpod.service.js';
+import { pdfFolder, S3Service } from '../storage/s3.service.js';
+import { toConversion } from './pdf.mapper.js';
 
 function notFound(message: string) {
   return new RpcException({ code: status.NOT_FOUND, message });
@@ -43,10 +27,10 @@ function notFound(message: string) {
 @Injectable()
 export class PdfService {
   constructor(
-    @InjectQueue('pdf_queue') private readonly pdfQueue: Queue,
-    @InjectQueue('runpod_queue') private readonly runpodQueue: Queue,
+    @InjectQueue(QUEUE.PDF) private readonly pdfQueue: Queue,
     private readonly prisma: PrismaService,
     private readonly s3: S3Service,
+    private readonly runpod: RunpodService,
   ) {}
 
   // create job convert
@@ -87,16 +71,8 @@ export class PdfService {
       })),
     );
 
-    // add runpod job to queue
-    await this.runpodQueue.addBulk(
-      conversions.map((conversion) => ({
-        name: 'analyze-pdf',
-        data: {
-          file_id: conversion.id,
-          file_path: removeBasePath(conversion.fileKey),
-        },
-      })),
-    );
+    // analyze file
+    await this.runpod.analyze(conversions);
 
     return { ids: conversions.map((conversion) => conversion.id) };
   }

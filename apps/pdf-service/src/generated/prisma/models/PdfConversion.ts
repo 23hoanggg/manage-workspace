@@ -44,6 +44,10 @@ export type PdfConversionMinAggregateOutputType = {
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  runpodJobStatus: $Enums.RunpodJobStatus | null
+  fileOverall: string | null
+  runpodJobId: string | null
+  outputError: string | null
 }
 
 export type PdfConversionMaxAggregateOutputType = {
@@ -56,6 +60,10 @@ export type PdfConversionMaxAggregateOutputType = {
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  runpodJobStatus: $Enums.RunpodJobStatus | null
+  fileOverall: string | null
+  runpodJobId: string | null
+  outputError: string | null
 }
 
 export type PdfConversionCountAggregateOutputType = {
@@ -68,6 +76,11 @@ export type PdfConversionCountAggregateOutputType = {
   createdById: number
   createdAt: number
   updatedAt: number
+  runpodJobStatus: number
+  fileOverall: number
+  runpodJobId: number
+  outputError: number
+  outputResult: number
   _all: number
 }
 
@@ -90,6 +103,10 @@ export type PdfConversionMinAggregateInputType = {
   createdById?: true
   createdAt?: true
   updatedAt?: true
+  runpodJobStatus?: true
+  fileOverall?: true
+  runpodJobId?: true
+  outputError?: true
 }
 
 export type PdfConversionMaxAggregateInputType = {
@@ -102,6 +119,10 @@ export type PdfConversionMaxAggregateInputType = {
   createdById?: true
   createdAt?: true
   updatedAt?: true
+  runpodJobStatus?: true
+  fileOverall?: true
+  runpodJobId?: true
+  outputError?: true
 }
 
 export type PdfConversionCountAggregateInputType = {
@@ -114,6 +135,11 @@ export type PdfConversionCountAggregateInputType = {
   createdById?: true
   createdAt?: true
   updatedAt?: true
+  runpodJobStatus?: true
+  fileOverall?: true
+  runpodJobId?: true
+  outputError?: true
+  outputResult?: true
   _all?: true
 }
 
@@ -213,6 +239,11 @@ export type PdfConversionGroupByOutputType = {
   createdById: string | null
   createdAt: Date
   updatedAt: Date
+  runpodJobStatus: $Enums.RunpodJobStatus
+  fileOverall: string | null
+  runpodJobId: string | null
+  outputError: string | null
+  outputResult: runtime.JsonValue | null
   _count: PdfConversionCountAggregateOutputType | null
   _avg: PdfConversionAvgAggregateOutputType | null
   _sum: PdfConversionSumAggregateOutputType | null
@@ -248,7 +279,13 @@ export type PdfConversionWhereInput = {
   createdById?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PdfConversion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PdfConversion"> | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFilter<"PdfConversion"> | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
+  runpodJobId?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
+  outputError?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
+  outputResult?: Prisma.JsonNullableFilter<"PdfConversion">
   pages?: Prisma.PdfPageListRelationFilter
+  details?: Prisma.PdfDetailListRelationFilter
 }
 
 export type PdfConversionOrderByWithRelationInput = {
@@ -261,7 +298,13 @@ export type PdfConversionOrderByWithRelationInput = {
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  runpodJobStatus?: Prisma.SortOrder
+  fileOverall?: Prisma.SortOrderInput | Prisma.SortOrder
+  runpodJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputError?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputResult?: Prisma.SortOrderInput | Prisma.SortOrder
   pages?: Prisma.PdfPageOrderByRelationAggregateInput
+  details?: Prisma.PdfDetailOrderByRelationAggregateInput
 }
 
 export type PdfConversionWhereUniqueInput = Prisma.AtLeast<{
@@ -277,7 +320,13 @@ export type PdfConversionWhereUniqueInput = Prisma.AtLeast<{
   createdById?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PdfConversion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PdfConversion"> | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFilter<"PdfConversion"> | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
+  runpodJobId?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
+  outputError?: Prisma.StringNullableFilter<"PdfConversion"> | string | null
+  outputResult?: Prisma.JsonNullableFilter<"PdfConversion">
   pages?: Prisma.PdfPageListRelationFilter
+  details?: Prisma.PdfDetailListRelationFilter
 }, "id">
 
 export type PdfConversionOrderByWithAggregationInput = {
@@ -290,6 +339,11 @@ export type PdfConversionOrderByWithAggregationInput = {
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  runpodJobStatus?: Prisma.SortOrder
+  fileOverall?: Prisma.SortOrderInput | Prisma.SortOrder
+  runpodJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputError?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputResult?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PdfConversionCountOrderByAggregateInput
   _avg?: Prisma.PdfConversionAvgOrderByAggregateInput
   _max?: Prisma.PdfConversionMaxOrderByAggregateInput
@@ -310,6 +364,11 @@ export type PdfConversionScalarWhereWithAggregatesInput = {
   createdById?: Prisma.StringNullableWithAggregatesFilter<"PdfConversion"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PdfConversion"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PdfConversion"> | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusWithAggregatesFilter<"PdfConversion"> | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.StringNullableWithAggregatesFilter<"PdfConversion"> | string | null
+  runpodJobId?: Prisma.StringNullableWithAggregatesFilter<"PdfConversion"> | string | null
+  outputError?: Prisma.StringNullableWithAggregatesFilter<"PdfConversion"> | string | null
+  outputResult?: Prisma.JsonNullableWithAggregatesFilter<"PdfConversion">
 }
 
 export type PdfConversionCreateInput = {
@@ -322,7 +381,13 @@ export type PdfConversionCreateInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  runpodJobStatus?: $Enums.RunpodJobStatus
+  fileOverall?: string | null
+  runpodJobId?: string | null
+  outputError?: string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   pages?: Prisma.PdfPageCreateNestedManyWithoutConversionInput
+  details?: Prisma.PdfDetailCreateNestedManyWithoutConversionInput
 }
 
 export type PdfConversionUncheckedCreateInput = {
@@ -335,7 +400,13 @@ export type PdfConversionUncheckedCreateInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  runpodJobStatus?: $Enums.RunpodJobStatus
+  fileOverall?: string | null
+  runpodJobId?: string | null
+  outputError?: string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   pages?: Prisma.PdfPageUncheckedCreateNestedManyWithoutConversionInput
+  details?: Prisma.PdfDetailUncheckedCreateNestedManyWithoutConversionInput
 }
 
 export type PdfConversionUpdateInput = {
@@ -348,7 +419,13 @@ export type PdfConversionUpdateInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   pages?: Prisma.PdfPageUpdateManyWithoutConversionNestedInput
+  details?: Prisma.PdfDetailUpdateManyWithoutConversionNestedInput
 }
 
 export type PdfConversionUncheckedUpdateInput = {
@@ -361,7 +438,13 @@ export type PdfConversionUncheckedUpdateInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   pages?: Prisma.PdfPageUncheckedUpdateManyWithoutConversionNestedInput
+  details?: Prisma.PdfDetailUncheckedUpdateManyWithoutConversionNestedInput
 }
 
 export type PdfConversionCreateManyInput = {
@@ -374,6 +457,11 @@ export type PdfConversionCreateManyInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  runpodJobStatus?: $Enums.RunpodJobStatus
+  fileOverall?: string | null
+  runpodJobId?: string | null
+  outputError?: string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfConversionUpdateManyMutationInput = {
@@ -386,6 +474,11 @@ export type PdfConversionUpdateManyMutationInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfConversionUncheckedUpdateManyInput = {
@@ -398,6 +491,11 @@ export type PdfConversionUncheckedUpdateManyInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfConversionCountOrderByAggregateInput = {
@@ -410,6 +508,11 @@ export type PdfConversionCountOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  runpodJobStatus?: Prisma.SortOrder
+  fileOverall?: Prisma.SortOrder
+  runpodJobId?: Prisma.SortOrder
+  outputError?: Prisma.SortOrder
+  outputResult?: Prisma.SortOrder
 }
 
 export type PdfConversionAvgOrderByAggregateInput = {
@@ -426,6 +529,10 @@ export type PdfConversionMaxOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  runpodJobStatus?: Prisma.SortOrder
+  fileOverall?: Prisma.SortOrder
+  runpodJobId?: Prisma.SortOrder
+  outputError?: Prisma.SortOrder
 }
 
 export type PdfConversionMinOrderByAggregateInput = {
@@ -438,6 +545,10 @@ export type PdfConversionMinOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  runpodJobStatus?: Prisma.SortOrder
+  fileOverall?: Prisma.SortOrder
+  runpodJobId?: Prisma.SortOrder
+  outputError?: Prisma.SortOrder
 }
 
 export type PdfConversionSumOrderByAggregateInput = {
@@ -473,6 +584,10 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type EnumRunpodJobStatusFieldUpdateOperationsInput = {
+  set?: $Enums.RunpodJobStatus
+}
+
 export type PdfConversionCreateNestedOneWithoutPagesInput = {
   create?: Prisma.XOR<Prisma.PdfConversionCreateWithoutPagesInput, Prisma.PdfConversionUncheckedCreateWithoutPagesInput>
   connectOrCreate?: Prisma.PdfConversionCreateOrConnectWithoutPagesInput
@@ -487,6 +602,20 @@ export type PdfConversionUpdateOneRequiredWithoutPagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PdfConversionUpdateToOneWithWhereWithoutPagesInput, Prisma.PdfConversionUpdateWithoutPagesInput>, Prisma.PdfConversionUncheckedUpdateWithoutPagesInput>
 }
 
+export type PdfConversionCreateNestedOneWithoutDetailsInput = {
+  create?: Prisma.XOR<Prisma.PdfConversionCreateWithoutDetailsInput, Prisma.PdfConversionUncheckedCreateWithoutDetailsInput>
+  connectOrCreate?: Prisma.PdfConversionCreateOrConnectWithoutDetailsInput
+  connect?: Prisma.PdfConversionWhereUniqueInput
+}
+
+export type PdfConversionUpdateOneRequiredWithoutDetailsNestedInput = {
+  create?: Prisma.XOR<Prisma.PdfConversionCreateWithoutDetailsInput, Prisma.PdfConversionUncheckedCreateWithoutDetailsInput>
+  connectOrCreate?: Prisma.PdfConversionCreateOrConnectWithoutDetailsInput
+  upsert?: Prisma.PdfConversionUpsertWithoutDetailsInput
+  connect?: Prisma.PdfConversionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PdfConversionUpdateToOneWithWhereWithoutDetailsInput, Prisma.PdfConversionUpdateWithoutDetailsInput>, Prisma.PdfConversionUncheckedUpdateWithoutDetailsInput>
+}
+
 export type PdfConversionCreateWithoutPagesInput = {
   id?: string
   originalName: string
@@ -497,6 +626,12 @@ export type PdfConversionCreateWithoutPagesInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  runpodJobStatus?: $Enums.RunpodJobStatus
+  fileOverall?: string | null
+  runpodJobId?: string | null
+  outputError?: string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  details?: Prisma.PdfDetailCreateNestedManyWithoutConversionInput
 }
 
 export type PdfConversionUncheckedCreateWithoutPagesInput = {
@@ -509,6 +644,12 @@ export type PdfConversionUncheckedCreateWithoutPagesInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  runpodJobStatus?: $Enums.RunpodJobStatus
+  fileOverall?: string | null
+  runpodJobId?: string | null
+  outputError?: string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  details?: Prisma.PdfDetailUncheckedCreateNestedManyWithoutConversionInput
 }
 
 export type PdfConversionCreateOrConnectWithoutPagesInput = {
@@ -537,6 +678,12 @@ export type PdfConversionUpdateWithoutPagesInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  details?: Prisma.PdfDetailUpdateManyWithoutConversionNestedInput
 }
 
 export type PdfConversionUncheckedUpdateWithoutPagesInput = {
@@ -549,6 +696,100 @@ export type PdfConversionUncheckedUpdateWithoutPagesInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  details?: Prisma.PdfDetailUncheckedUpdateManyWithoutConversionNestedInput
+}
+
+export type PdfConversionCreateWithoutDetailsInput = {
+  id?: string
+  originalName: string
+  fileKey: string
+  status?: $Enums.ConversionStatus
+  totalPages?: number | null
+  error?: string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  runpodJobStatus?: $Enums.RunpodJobStatus
+  fileOverall?: string | null
+  runpodJobId?: string | null
+  outputError?: string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pages?: Prisma.PdfPageCreateNestedManyWithoutConversionInput
+}
+
+export type PdfConversionUncheckedCreateWithoutDetailsInput = {
+  id?: string
+  originalName: string
+  fileKey: string
+  status?: $Enums.ConversionStatus
+  totalPages?: number | null
+  error?: string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  runpodJobStatus?: $Enums.RunpodJobStatus
+  fileOverall?: string | null
+  runpodJobId?: string | null
+  outputError?: string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pages?: Prisma.PdfPageUncheckedCreateNestedManyWithoutConversionInput
+}
+
+export type PdfConversionCreateOrConnectWithoutDetailsInput = {
+  where: Prisma.PdfConversionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PdfConversionCreateWithoutDetailsInput, Prisma.PdfConversionUncheckedCreateWithoutDetailsInput>
+}
+
+export type PdfConversionUpsertWithoutDetailsInput = {
+  update: Prisma.XOR<Prisma.PdfConversionUpdateWithoutDetailsInput, Prisma.PdfConversionUncheckedUpdateWithoutDetailsInput>
+  create: Prisma.XOR<Prisma.PdfConversionCreateWithoutDetailsInput, Prisma.PdfConversionUncheckedCreateWithoutDetailsInput>
+  where?: Prisma.PdfConversionWhereInput
+}
+
+export type PdfConversionUpdateToOneWithWhereWithoutDetailsInput = {
+  where?: Prisma.PdfConversionWhereInput
+  data: Prisma.XOR<Prisma.PdfConversionUpdateWithoutDetailsInput, Prisma.PdfConversionUncheckedUpdateWithoutDetailsInput>
+}
+
+export type PdfConversionUpdateWithoutDetailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversionStatusFieldUpdateOperationsInput | $Enums.ConversionStatus
+  totalPages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pages?: Prisma.PdfPageUpdateManyWithoutConversionNestedInput
+}
+
+export type PdfConversionUncheckedUpdateWithoutDetailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConversionStatusFieldUpdateOperationsInput | $Enums.ConversionStatus
+  totalPages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runpodJobStatus?: Prisma.EnumRunpodJobStatusFieldUpdateOperationsInput | $Enums.RunpodJobStatus
+  fileOverall?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  runpodJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputResult?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pages?: Prisma.PdfPageUncheckedUpdateManyWithoutConversionNestedInput
 }
 
 
@@ -558,10 +799,12 @@ export type PdfConversionUncheckedUpdateWithoutPagesInput = {
 
 export type PdfConversionCountOutputType = {
   pages: number
+  details: number
 }
 
 export type PdfConversionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pages?: boolean | PdfConversionCountOutputTypeCountPagesArgs
+  details?: boolean | PdfConversionCountOutputTypeCountDetailsArgs
 }
 
 /**
@@ -581,6 +824,13 @@ export type PdfConversionCountOutputTypeCountPagesArgs<ExtArgs extends runtime.T
   where?: Prisma.PdfPageWhereInput
 }
 
+/**
+ * PdfConversionCountOutputType without action
+ */
+export type PdfConversionCountOutputTypeCountDetailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PdfDetailWhereInput
+}
+
 
 export type PdfConversionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -592,7 +842,13 @@ export type PdfConversionSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  runpodJobStatus?: boolean
+  fileOverall?: boolean
+  runpodJobId?: boolean
+  outputError?: boolean
+  outputResult?: boolean
   pages?: boolean | Prisma.PdfConversion$pagesArgs<ExtArgs>
+  details?: boolean | Prisma.PdfConversion$detailsArgs<ExtArgs>
   _count?: boolean | Prisma.PdfConversionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pdfConversion"]>
 
@@ -606,6 +862,11 @@ export type PdfConversionSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  runpodJobStatus?: boolean
+  fileOverall?: boolean
+  runpodJobId?: boolean
+  outputError?: boolean
+  outputResult?: boolean
 }, ExtArgs["result"]["pdfConversion"]>
 
 export type PdfConversionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -618,6 +879,11 @@ export type PdfConversionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  runpodJobStatus?: boolean
+  fileOverall?: boolean
+  runpodJobId?: boolean
+  outputError?: boolean
+  outputResult?: boolean
 }, ExtArgs["result"]["pdfConversion"]>
 
 export type PdfConversionSelectScalar = {
@@ -630,11 +896,17 @@ export type PdfConversionSelectScalar = {
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  runpodJobStatus?: boolean
+  fileOverall?: boolean
+  runpodJobId?: boolean
+  outputError?: boolean
+  outputResult?: boolean
 }
 
-export type PdfConversionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "originalName" | "fileKey" | "status" | "totalPages" | "error" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["pdfConversion"]>
+export type PdfConversionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "originalName" | "fileKey" | "status" | "totalPages" | "error" | "createdById" | "createdAt" | "updatedAt" | "runpodJobStatus" | "fileOverall" | "runpodJobId" | "outputError" | "outputResult", ExtArgs["result"]["pdfConversion"]>
 export type PdfConversionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pages?: boolean | Prisma.PdfConversion$pagesArgs<ExtArgs>
+  details?: boolean | Prisma.PdfConversion$detailsArgs<ExtArgs>
   _count?: boolean | Prisma.PdfConversionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PdfConversionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -644,6 +916,7 @@ export type $PdfConversionPayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "PdfConversion"
   objects: {
     pages: Prisma.$PdfPagePayload<ExtArgs>[]
+    details: Prisma.$PdfDetailPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -655,6 +928,11 @@ export type $PdfConversionPayload<ExtArgs extends runtime.Types.Extensions.Inter
     createdById: string | null
     createdAt: Date
     updatedAt: Date
+    runpodJobStatus: $Enums.RunpodJobStatus
+    fileOverall: string | null
+    runpodJobId: string | null
+    outputError: string | null
+    outputResult: runtime.JsonValue | null
   }, ExtArgs["result"]["pdfConversion"]>
   composites: {}
 }
@@ -1050,6 +1328,7 @@ readonly fields: PdfConversionFieldRefs;
 export interface Prisma__PdfConversionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   pages<T extends Prisma.PdfConversion$pagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PdfConversion$pagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PdfPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  details<T extends Prisma.PdfConversion$detailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PdfConversion$detailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PdfDetailPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1088,6 +1367,11 @@ export interface PdfConversionFieldRefs {
   readonly createdById: Prisma.FieldRef<"PdfConversion", 'String'>
   readonly createdAt: Prisma.FieldRef<"PdfConversion", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PdfConversion", 'DateTime'>
+  readonly runpodJobStatus: Prisma.FieldRef<"PdfConversion", 'RunpodJobStatus'>
+  readonly fileOverall: Prisma.FieldRef<"PdfConversion", 'String'>
+  readonly runpodJobId: Prisma.FieldRef<"PdfConversion", 'String'>
+  readonly outputError: Prisma.FieldRef<"PdfConversion", 'String'>
+  readonly outputResult: Prisma.FieldRef<"PdfConversion", 'Json'>
 }
     
 
@@ -1502,6 +1786,30 @@ export type PdfConversion$pagesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.PdfPageScalarFieldEnum | Prisma.PdfPageScalarFieldEnum[]
+}
+
+/**
+ * PdfConversion.details
+ */
+export type PdfConversion$detailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PdfDetail
+   */
+  select?: Prisma.PdfDetailSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PdfDetail
+   */
+  omit?: Prisma.PdfDetailOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PdfDetailInclude<ExtArgs> | null
+  where?: Prisma.PdfDetailWhereInput
+  orderBy?: Prisma.PdfDetailOrderByWithRelationInput | Prisma.PdfDetailOrderByWithRelationInput[]
+  cursor?: Prisma.PdfDetailWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PdfDetailScalarFieldEnum | Prisma.PdfDetailScalarFieldEnum[]
 }
 
 /**

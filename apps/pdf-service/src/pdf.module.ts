@@ -1,14 +1,15 @@
 import { Module } from '@nestjs/common';
-import { BullModule, type RegisterQueueOptions } from '@nestjs/bullmq';
-import { PdfService } from './pdf.service.js';
-import { PdfConverterService } from './pdf-converter.service.js';
-import { PdfController } from './pdf.controller.js';
-import { PdfProcessor } from './pdf.processor.js';
+import { BullModule } from '@nestjs/bullmq';
 import { PrismaModule } from './database/prisma.module.js';
-import { S3Service } from './s3.service.js';
-import { RunpodService } from './runpod.service.js';
-import { RunpodProcessor } from './runpod.processor.js';
-import { RunpodPollProcessor } from './runpod-poll.processor.js';
+import { queues } from './queues.js';
+import { S3Service } from './storage/s3.service.js';
+import { PdfController } from './conversion/pdf.controller.js';
+import { PdfService } from './conversion/pdf.service.js';
+import { PdfProcessor } from './conversion/pdf.processor.js';
+import { PdfConverterService } from './conversion/pdf-converter.service.js';
+import { RunpodService } from './runpod/runpod.service.js';
+import { RunpodProcessor } from './runpod/runpod.processor.js';
+import { RunpodPollProcessor } from './runpod/runpod-poll.processor.js';
 
 // redis
 const redis = {
@@ -16,40 +17,20 @@ const redis = {
   port: Number(process.env.REDIS_PORT ?? 6379),
 };
 
-// pdf queue
-const pdfQueue: RegisterQueueOptions = {
-  name: 'pdf_queue',
-  defaultJobOptions: { attempts: 3, backoff: { type: 'fixed', delay: 2000 } },
-};
-
-// runpod queue
-const runpodQueue: RegisterQueueOptions = {
-  name: 'runpod_queue',
-  defaultJobOptions: { attempts: 3, backoff: { type: 'fixed', delay: 50000 } },
-};
-
-// runpod poll queue
-const runpodPollQueue: RegisterQueueOptions = {
-  name: 'runpod_poll_queue',
-  defaultJobOptions: {
-    removeOnComplete: true,
-    attempts: 3,
-    backoff: { type: 'fixed', delay: 5000 },
-  },
-};
-
 @Module({
   imports: [
     PrismaModule,
     BullModule.forRoot({ connection: redis }),
-    BullModule.registerQueue(pdfQueue, runpodQueue, runpodPollQueue),
+    BullModule.registerQueue(...queues),
   ],
   controllers: [PdfController],
   providers: [
-    PdfService,
-    PdfConverterService,
-    PdfProcessor,
     S3Service,
+    // conversion: upload, list, detail, delete, pdf -> images
+    PdfService,
+    PdfProcessor,
+    PdfConverterService,
+    // runpod: send pdf, check status
     RunpodService,
     RunpodProcessor,
     RunpodPollProcessor,

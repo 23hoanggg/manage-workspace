@@ -17,3 +17,13 @@ export const ConversionStatus = {
 } as const
 
 export type ConversionStatus = (typeof ConversionStatus)[keyof typeof ConversionStatus]
+
+
+export const RunpodJobStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type RunpodJobStatus = (typeof RunpodJobStatus)[keyof typeof RunpodJobStatus]
