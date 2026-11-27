@@ -43,6 +43,7 @@ export type PdfDetailCountAggregateOutputType = {
   outputKey: number
   overall: number
   text: number
+  boxes: number
   conversionId: number
   _all: number
 }
@@ -67,6 +68,7 @@ export type PdfDetailCountAggregateInputType = {
   outputKey?: true
   overall?: true
   text?: true
+  boxes?: true
   conversionId?: true
   _all?: true
 }
@@ -148,6 +150,7 @@ export type PdfDetailGroupByOutputType = {
   outputKey: string
   overall: string
   text: string[]
+  boxes: runtime.JsonValue
   conversionId: string
   _count: PdfDetailCountAggregateOutputType | null
   _min: PdfDetailMinAggregateOutputType | null
@@ -177,9 +180,9 @@ export type PdfDetailWhereInput = {
   outputKey?: Prisma.StringFilter<"PdfDetail"> | string
   overall?: Prisma.StringFilter<"PdfDetail"> | string
   text?: Prisma.StringNullableListFilter<"PdfDetail">
+  boxes?: Prisma.JsonFilter<"PdfDetail">
   conversionId?: Prisma.StringFilter<"PdfDetail"> | string
   conversion?: Prisma.XOR<Prisma.PdfConversionScalarRelationFilter, Prisma.PdfConversionWhereInput>
-  boxes?: Prisma.PdfBoxListRelationFilter
 }
 
 export type PdfDetailOrderByWithRelationInput = {
@@ -187,9 +190,9 @@ export type PdfDetailOrderByWithRelationInput = {
   outputKey?: Prisma.SortOrder
   overall?: Prisma.SortOrder
   text?: Prisma.SortOrder
+  boxes?: Prisma.SortOrder
   conversionId?: Prisma.SortOrder
   conversion?: Prisma.PdfConversionOrderByWithRelationInput
-  boxes?: Prisma.PdfBoxOrderByRelationAggregateInput
 }
 
 export type PdfDetailWhereUniqueInput = Prisma.AtLeast<{
@@ -201,9 +204,9 @@ export type PdfDetailWhereUniqueInput = Prisma.AtLeast<{
   outputKey?: Prisma.StringFilter<"PdfDetail"> | string
   overall?: Prisma.StringFilter<"PdfDetail"> | string
   text?: Prisma.StringNullableListFilter<"PdfDetail">
+  boxes?: Prisma.JsonFilter<"PdfDetail">
   conversionId?: Prisma.StringFilter<"PdfDetail"> | string
   conversion?: Prisma.XOR<Prisma.PdfConversionScalarRelationFilter, Prisma.PdfConversionWhereInput>
-  boxes?: Prisma.PdfBoxListRelationFilter
 }, "id" | "conversionId_outputKey">
 
 export type PdfDetailOrderByWithAggregationInput = {
@@ -211,6 +214,7 @@ export type PdfDetailOrderByWithAggregationInput = {
   outputKey?: Prisma.SortOrder
   overall?: Prisma.SortOrder
   text?: Prisma.SortOrder
+  boxes?: Prisma.SortOrder
   conversionId?: Prisma.SortOrder
   _count?: Prisma.PdfDetailCountOrderByAggregateInput
   _max?: Prisma.PdfDetailMaxOrderByAggregateInput
@@ -225,6 +229,7 @@ export type PdfDetailScalarWhereWithAggregatesInput = {
   outputKey?: Prisma.StringWithAggregatesFilter<"PdfDetail"> | string
   overall?: Prisma.StringWithAggregatesFilter<"PdfDetail"> | string
   text?: Prisma.StringNullableListFilter<"PdfDetail">
+  boxes?: Prisma.JsonWithAggregatesFilter<"PdfDetail">
   conversionId?: Prisma.StringWithAggregatesFilter<"PdfDetail"> | string
 }
 
@@ -233,8 +238,8 @@ export type PdfDetailCreateInput = {
   outputKey: string
   overall: string
   text?: Prisma.PdfDetailCreatetextInput | string[]
+  boxes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conversion: Prisma.PdfConversionCreateNestedOneWithoutDetailsInput
-  boxes?: Prisma.PdfBoxCreateNestedManyWithoutDetailInput
 }
 
 export type PdfDetailUncheckedCreateInput = {
@@ -242,8 +247,8 @@ export type PdfDetailUncheckedCreateInput = {
   outputKey: string
   overall: string
   text?: Prisma.PdfDetailCreatetextInput | string[]
+  boxes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conversionId: string
-  boxes?: Prisma.PdfBoxUncheckedCreateNestedManyWithoutDetailInput
 }
 
 export type PdfDetailUpdateInput = {
@@ -251,8 +256,8 @@ export type PdfDetailUpdateInput = {
   outputKey?: Prisma.StringFieldUpdateOperationsInput | string
   overall?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.PdfDetailUpdatetextInput | string[]
+  boxes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conversion?: Prisma.PdfConversionUpdateOneRequiredWithoutDetailsNestedInput
-  boxes?: Prisma.PdfBoxUpdateManyWithoutDetailNestedInput
 }
 
 export type PdfDetailUncheckedUpdateInput = {
@@ -260,8 +265,8 @@ export type PdfDetailUncheckedUpdateInput = {
   outputKey?: Prisma.StringFieldUpdateOperationsInput | string
   overall?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.PdfDetailUpdatetextInput | string[]
+  boxes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conversionId?: Prisma.StringFieldUpdateOperationsInput | string
-  boxes?: Prisma.PdfBoxUncheckedUpdateManyWithoutDetailNestedInput
 }
 
 export type PdfDetailCreateManyInput = {
@@ -269,6 +274,7 @@ export type PdfDetailCreateManyInput = {
   outputKey: string
   overall: string
   text?: Prisma.PdfDetailCreatetextInput | string[]
+  boxes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conversionId: string
 }
 
@@ -277,6 +283,7 @@ export type PdfDetailUpdateManyMutationInput = {
   outputKey?: Prisma.StringFieldUpdateOperationsInput | string
   overall?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.PdfDetailUpdatetextInput | string[]
+  boxes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfDetailUncheckedUpdateManyInput = {
@@ -284,6 +291,7 @@ export type PdfDetailUncheckedUpdateManyInput = {
   outputKey?: Prisma.StringFieldUpdateOperationsInput | string
   overall?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.PdfDetailUpdatetextInput | string[]
+  boxes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conversionId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -315,6 +323,7 @@ export type PdfDetailCountOrderByAggregateInput = {
   outputKey?: Prisma.SortOrder
   overall?: Prisma.SortOrder
   text?: Prisma.SortOrder
+  boxes?: Prisma.SortOrder
   conversionId?: Prisma.SortOrder
 }
 
@@ -330,11 +339,6 @@ export type PdfDetailMinOrderByAggregateInput = {
   outputKey?: Prisma.SortOrder
   overall?: Prisma.SortOrder
   conversionId?: Prisma.SortOrder
-}
-
-export type PdfDetailScalarRelationFilter = {
-  is?: Prisma.PdfDetailWhereInput
-  isNot?: Prisma.PdfDetailWhereInput
 }
 
 export type PdfDetailCreateNestedManyWithoutConversionInput = {
@@ -388,26 +392,12 @@ export type PdfDetailUpdatetextInput = {
   push?: string | string[]
 }
 
-export type PdfDetailCreateNestedOneWithoutBoxesInput = {
-  create?: Prisma.XOR<Prisma.PdfDetailCreateWithoutBoxesInput, Prisma.PdfDetailUncheckedCreateWithoutBoxesInput>
-  connectOrCreate?: Prisma.PdfDetailCreateOrConnectWithoutBoxesInput
-  connect?: Prisma.PdfDetailWhereUniqueInput
-}
-
-export type PdfDetailUpdateOneRequiredWithoutBoxesNestedInput = {
-  create?: Prisma.XOR<Prisma.PdfDetailCreateWithoutBoxesInput, Prisma.PdfDetailUncheckedCreateWithoutBoxesInput>
-  connectOrCreate?: Prisma.PdfDetailCreateOrConnectWithoutBoxesInput
-  upsert?: Prisma.PdfDetailUpsertWithoutBoxesInput
-  connect?: Prisma.PdfDetailWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PdfDetailUpdateToOneWithWhereWithoutBoxesInput, Prisma.PdfDetailUpdateWithoutBoxesInput>, Prisma.PdfDetailUncheckedUpdateWithoutBoxesInput>
-}
-
 export type PdfDetailCreateWithoutConversionInput = {
   id?: string
   outputKey: string
   overall: string
   text?: Prisma.PdfDetailCreatetextInput | string[]
-  boxes?: Prisma.PdfBoxCreateNestedManyWithoutDetailInput
+  boxes: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfDetailUncheckedCreateWithoutConversionInput = {
@@ -415,7 +405,7 @@ export type PdfDetailUncheckedCreateWithoutConversionInput = {
   outputKey: string
   overall: string
   text?: Prisma.PdfDetailCreatetextInput | string[]
-  boxes?: Prisma.PdfBoxUncheckedCreateNestedManyWithoutDetailInput
+  boxes: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfDetailCreateOrConnectWithoutConversionInput = {
@@ -452,55 +442,8 @@ export type PdfDetailScalarWhereInput = {
   outputKey?: Prisma.StringFilter<"PdfDetail"> | string
   overall?: Prisma.StringFilter<"PdfDetail"> | string
   text?: Prisma.StringNullableListFilter<"PdfDetail">
+  boxes?: Prisma.JsonFilter<"PdfDetail">
   conversionId?: Prisma.StringFilter<"PdfDetail"> | string
-}
-
-export type PdfDetailCreateWithoutBoxesInput = {
-  id?: string
-  outputKey: string
-  overall: string
-  text?: Prisma.PdfDetailCreatetextInput | string[]
-  conversion: Prisma.PdfConversionCreateNestedOneWithoutDetailsInput
-}
-
-export type PdfDetailUncheckedCreateWithoutBoxesInput = {
-  id?: string
-  outputKey: string
-  overall: string
-  text?: Prisma.PdfDetailCreatetextInput | string[]
-  conversionId: string
-}
-
-export type PdfDetailCreateOrConnectWithoutBoxesInput = {
-  where: Prisma.PdfDetailWhereUniqueInput
-  create: Prisma.XOR<Prisma.PdfDetailCreateWithoutBoxesInput, Prisma.PdfDetailUncheckedCreateWithoutBoxesInput>
-}
-
-export type PdfDetailUpsertWithoutBoxesInput = {
-  update: Prisma.XOR<Prisma.PdfDetailUpdateWithoutBoxesInput, Prisma.PdfDetailUncheckedUpdateWithoutBoxesInput>
-  create: Prisma.XOR<Prisma.PdfDetailCreateWithoutBoxesInput, Prisma.PdfDetailUncheckedCreateWithoutBoxesInput>
-  where?: Prisma.PdfDetailWhereInput
-}
-
-export type PdfDetailUpdateToOneWithWhereWithoutBoxesInput = {
-  where?: Prisma.PdfDetailWhereInput
-  data: Prisma.XOR<Prisma.PdfDetailUpdateWithoutBoxesInput, Prisma.PdfDetailUncheckedUpdateWithoutBoxesInput>
-}
-
-export type PdfDetailUpdateWithoutBoxesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  outputKey?: Prisma.StringFieldUpdateOperationsInput | string
-  overall?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.PdfDetailUpdatetextInput | string[]
-  conversion?: Prisma.PdfConversionUpdateOneRequiredWithoutDetailsNestedInput
-}
-
-export type PdfDetailUncheckedUpdateWithoutBoxesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  outputKey?: Prisma.StringFieldUpdateOperationsInput | string
-  overall?: Prisma.StringFieldUpdateOperationsInput | string
-  text?: Prisma.PdfDetailUpdatetextInput | string[]
-  conversionId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type PdfDetailCreateManyConversionInput = {
@@ -508,6 +451,7 @@ export type PdfDetailCreateManyConversionInput = {
   outputKey: string
   overall: string
   text?: Prisma.PdfDetailCreatetextInput | string[]
+  boxes: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfDetailUpdateWithoutConversionInput = {
@@ -515,7 +459,7 @@ export type PdfDetailUpdateWithoutConversionInput = {
   outputKey?: Prisma.StringFieldUpdateOperationsInput | string
   overall?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.PdfDetailUpdatetextInput | string[]
-  boxes?: Prisma.PdfBoxUpdateManyWithoutDetailNestedInput
+  boxes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfDetailUncheckedUpdateWithoutConversionInput = {
@@ -523,7 +467,7 @@ export type PdfDetailUncheckedUpdateWithoutConversionInput = {
   outputKey?: Prisma.StringFieldUpdateOperationsInput | string
   overall?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.PdfDetailUpdatetextInput | string[]
-  boxes?: Prisma.PdfBoxUncheckedUpdateManyWithoutDetailNestedInput
+  boxes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PdfDetailUncheckedUpdateManyWithoutConversionInput = {
@@ -531,37 +475,9 @@ export type PdfDetailUncheckedUpdateManyWithoutConversionInput = {
   outputKey?: Prisma.StringFieldUpdateOperationsInput | string
   overall?: Prisma.StringFieldUpdateOperationsInput | string
   text?: Prisma.PdfDetailUpdatetextInput | string[]
+  boxes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
-
-/**
- * Count Type PdfDetailCountOutputType
- */
-
-export type PdfDetailCountOutputType = {
-  boxes: number
-}
-
-export type PdfDetailCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  boxes?: boolean | PdfDetailCountOutputTypeCountBoxesArgs
-}
-
-/**
- * PdfDetailCountOutputType without action
- */
-export type PdfDetailCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PdfDetailCountOutputType
-   */
-  select?: Prisma.PdfDetailCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * PdfDetailCountOutputType without action
- */
-export type PdfDetailCountOutputTypeCountBoxesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PdfBoxWhereInput
-}
 
 
 export type PdfDetailSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -569,10 +485,9 @@ export type PdfDetailSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   outputKey?: boolean
   overall?: boolean
   text?: boolean
+  boxes?: boolean
   conversionId?: boolean
   conversion?: boolean | Prisma.PdfConversionDefaultArgs<ExtArgs>
-  boxes?: boolean | Prisma.PdfDetail$boxesArgs<ExtArgs>
-  _count?: boolean | Prisma.PdfDetailCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pdfDetail"]>
 
 export type PdfDetailSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -580,6 +495,7 @@ export type PdfDetailSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   outputKey?: boolean
   overall?: boolean
   text?: boolean
+  boxes?: boolean
   conversionId?: boolean
   conversion?: boolean | Prisma.PdfConversionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pdfDetail"]>
@@ -589,6 +505,7 @@ export type PdfDetailSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   outputKey?: boolean
   overall?: boolean
   text?: boolean
+  boxes?: boolean
   conversionId?: boolean
   conversion?: boolean | Prisma.PdfConversionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pdfDetail"]>
@@ -598,14 +515,13 @@ export type PdfDetailSelectScalar = {
   outputKey?: boolean
   overall?: boolean
   text?: boolean
+  boxes?: boolean
   conversionId?: boolean
 }
 
-export type PdfDetailOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outputKey" | "overall" | "text" | "conversionId", ExtArgs["result"]["pdfDetail"]>
+export type PdfDetailOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outputKey" | "overall" | "text" | "boxes" | "conversionId", ExtArgs["result"]["pdfDetail"]>
 export type PdfDetailInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversion?: boolean | Prisma.PdfConversionDefaultArgs<ExtArgs>
-  boxes?: boolean | Prisma.PdfDetail$boxesArgs<ExtArgs>
-  _count?: boolean | Prisma.PdfDetailCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PdfDetailIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversion?: boolean | Prisma.PdfConversionDefaultArgs<ExtArgs>
@@ -618,13 +534,13 @@ export type $PdfDetailPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "PdfDetail"
   objects: {
     conversion: Prisma.$PdfConversionPayload<ExtArgs>
-    boxes: Prisma.$PdfBoxPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     outputKey: string
     overall: string
     text: string[]
+    boxes: runtime.JsonValue
     conversionId: string
   }, ExtArgs["result"]["pdfDetail"]>
   composites: {}
@@ -1021,7 +937,6 @@ readonly fields: PdfDetailFieldRefs;
 export interface Prisma__PdfDetailClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   conversion<T extends Prisma.PdfConversionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PdfConversionDefaultArgs<ExtArgs>>): Prisma.Prisma__PdfConversionClient<runtime.Types.Result.GetResult<Prisma.$PdfConversionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  boxes<T extends Prisma.PdfDetail$boxesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PdfDetail$boxesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PdfBoxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1055,6 +970,7 @@ export interface PdfDetailFieldRefs {
   readonly outputKey: Prisma.FieldRef<"PdfDetail", 'String'>
   readonly overall: Prisma.FieldRef<"PdfDetail", 'String'>
   readonly text: Prisma.FieldRef<"PdfDetail", 'String[]'>
+  readonly boxes: Prisma.FieldRef<"PdfDetail", 'Json'>
   readonly conversionId: Prisma.FieldRef<"PdfDetail", 'String'>
 }
     
@@ -1454,30 +1370,6 @@ export type PdfDetailDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many PdfDetails to delete.
    */
   limit?: number
-}
-
-/**
- * PdfDetail.boxes
- */
-export type PdfDetail$boxesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PdfBox
-   */
-  select?: Prisma.PdfBoxSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the PdfBox
-   */
-  omit?: Prisma.PdfBoxOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PdfBoxInclude<ExtArgs> | null
-  where?: Prisma.PdfBoxWhereInput
-  orderBy?: Prisma.PdfBoxOrderByWithRelationInput | Prisma.PdfBoxOrderByWithRelationInput[]
-  cursor?: Prisma.PdfBoxWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.PdfBoxScalarFieldEnum | Prisma.PdfBoxScalarFieldEnum[]
 }
 
 /**

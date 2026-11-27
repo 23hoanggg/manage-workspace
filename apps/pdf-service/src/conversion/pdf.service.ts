@@ -115,11 +115,19 @@ export class PdfService {
   async findOne(id: string, userId: string): Promise<Conversion> {
     const row = await this.prisma.pdfConversion.findFirst({
       where: { id, createdById: userId },
-      include: { pages: { orderBy: { pageNumber: 'asc' } } },
+      include: {
+        pages: { orderBy: { pageNumber: 'asc' } },
+        details: true,
+      },
     });
     if (!row) throw notFound('Conversion not found');
 
-    return toConversion(row, row.pages);
+    // sort
+    const details = row.details.sort((a, b) =>
+      a.outputKey.localeCompare(b.outputKey, 'en', { numeric: true }),
+    );
+
+    return toConversion(row, row.pages, details);
   }
 
   // get link presigned img
@@ -149,8 +157,7 @@ export class PdfService {
     });
     if (!row) throw notFound('Conversion not found');
 
-    // worker is processing this file → block delete
-    if (row.status === 'PROCESSING') {
+    if (row.status === 'PROCESSING' || row.runpodJobStatus === 'PROCESSING') {
       throw new RpcException({
         code: status.FAILED_PRECONDITION,
         message: 'File is being processed, try again later',

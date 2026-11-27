@@ -47,9 +47,14 @@ export class RunpodProcessor extends WorkerHost {
   }
 
   @OnWorkerEvent('failed')
-  onFailed(job: RunpodJob, error: Error) {
+  async onFailed(job: RunpodJob, error: Error) {
     console.error(
       `[runpod_queue] file ${job.data.file_id}: send failed (attempt ${job.attemptsMade}/${job.opts.attempts}): ${error.message}`,
     );
+    if (!job.finishedOn) return; //  retry
+    await this.prisma.pdfConversion.updateMany({
+      where: { id: job.data.file_id },
+      data: { runpodJobStatus: 'FAILED', outputError: error.message },
+    });
   }
 }

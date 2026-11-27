@@ -53,8 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   PdfConversion: 'PdfConversion',
   PdfPage: 'PdfPage',
-  PdfDetail: 'PdfDetail',
-  PdfBox: 'PdfBox'
+  PdfDetail: 'PdfDetail'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -109,23 +108,11 @@ export const PdfDetailScalarFieldEnum = {
   outputKey: 'outputKey',
   overall: 'overall',
   text: 'text',
+  boxes: 'boxes',
   conversionId: 'conversionId'
 } as const
 
 export type PdfDetailScalarFieldEnum = (typeof PdfDetailScalarFieldEnum)[keyof typeof PdfDetailScalarFieldEnum]
-
-
-export const PdfBoxScalarFieldEnum = {
-  id: 'id',
-  pageId: 'pageId',
-  x: 'x',
-  y: 'y',
-  width: 'width',
-  height: 'height',
-  detailId: 'detailId'
-} as const
-
-export type PdfBoxScalarFieldEnum = (typeof PdfBoxScalarFieldEnum)[keyof typeof PdfBoxScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -142,6 +129,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

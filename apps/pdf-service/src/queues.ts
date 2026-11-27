@@ -1,11 +1,11 @@
 import type { RegisterQueueOptions } from '@nestjs/bullmq';
 
-// queue names, use these instead of typing strings
+// queue
 export const QUEUE = {
-  PDF: 'pdf_queue', // convert pdf -> page images
-  RUNPOD: 'runpod_queue', // send pdf to RunPod
-  RUNPOD_POLL: 'runpod_poll_queue', // check RunPod status
-} as const;
+  PDF: 'pdf_queue',
+  RUNPOD: 'runpod_queue',
+  RUNPOD_POLL: 'runpod_poll_queue',
+};
 
 // pdf queue
 const pdfQueue: RegisterQueueOptions = {

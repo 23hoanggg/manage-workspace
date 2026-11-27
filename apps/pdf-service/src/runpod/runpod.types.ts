@@ -8,7 +8,6 @@ export type RunpodJobData = {
 export type RunpodPollJobData = {
   file_id: string;
   runpodJobId: string;
-  attempt?: number;
 };
 
 export type RunpodOutput = {

@@ -2,12 +2,17 @@ import type {
   Conversion,
   ConversionStatus,
 } from '../../../../proto/generated/pdf.js';
-import type { PdfConversion, PdfPage } from '../generated/prisma/client.js';
+import type {
+  PdfConversion,
+  PdfDetail,
+  PdfPage,
+} from '../generated/prisma/client.js';
 
 // DB → message Conversion trong proto
 export function toConversion(
   row: PdfConversion,
   pages: PdfPage[] = [],
+  details?: PdfDetail[],
 ): Conversion {
   return {
     id: row.id,
@@ -22,5 +27,9 @@ export function toConversion(
       pageNumber: page.pageNumber,
       size: page.size,
     })),
+    runpodJobStatus: row.runpodJobStatus,
+    fileOverall: row.fileOverall ?? undefined,
+    outputError: row.outputError ?? undefined,
+    detailsJson: details ? JSON.stringify(details) : undefined,
   };
 }

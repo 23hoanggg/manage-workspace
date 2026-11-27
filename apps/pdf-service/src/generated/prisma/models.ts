@@ -11,5 +11,4 @@
 export type * from './models/PdfConversion.js'
 export type * from './models/PdfPage.js'
 export type * from './models/PdfDetail.js'
-export type * from './models/PdfBox.js'
 export type * from './commonInputTypes.js'

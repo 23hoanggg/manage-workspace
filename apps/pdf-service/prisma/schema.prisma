@@ -60,32 +60,15 @@ model PdfPage {
   @@unique([conversionId, pageNumber])
 }
 
-// output
 model PdfDetail {
   id        String   @id @default(cuid())
   outputKey String
-  overall   String
+  overall   String // OK / NG
   text      String[]
+  boxes     Json
 
   conversionId String
   conversion   PdfConversion @relation(fields: [conversionId], references: [id], onDelete: Cascade)
 
-  boxes PdfBox[]
-
   @@unique([conversionId, outputKey])
-}
-
-// pdf box
-model PdfBox {
-  id     String @id @default(cuid())
-  pageId Int
-  x      Float
-  y      Float
-  width  Float
-  height Float
-
-  detailId String
-  detail   PdfDetail @relation(fields: [detailId], references: [id], onDelete: Cascade)
-
-  @@index([detailId])
 }

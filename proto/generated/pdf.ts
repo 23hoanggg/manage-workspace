@@ -36,6 +36,15 @@ export interface Conversion {
   createdAt: string;
   updatedAt: string;
   pages: Page[];
+  /** runpod */
+  runpodJobStatus: string;
+  /** OK / NG */
+  fileOverall?: string | undefined;
+  outputError?:
+    | string
+    | undefined;
+  /** JSON string of PdfDetail[], only in GetConversion */
+  detailsJson?: string | undefined;
 }
 
 /** page convert */
