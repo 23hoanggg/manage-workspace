@@ -11,6 +11,7 @@ import type {
   ListConversionsRequest,
   ListConversionsResponse,
   PageImageUrl,
+  UpdateDetailRequest,
   UploadedFile,
 } from '../../../../proto/generated/pdf.js';
 import { PrismaService } from '../database/prisma.service.js';
@@ -168,5 +169,33 @@ export class PdfService {
     await this.s3.deleteFolder(pdfFolder(id));
     await this.pdfQueue.remove(id);
     await this.prisma.pdfConversion.delete({ where: { id } });
+  }
+
+  //update
+  async updateDetail(request: UpdateDetailRequest, userId: string) {
+    const row = await this.prisma.pdfConversion.findFirst({
+      where: { id: request.conversionId, createdById: userId },
+    });
+    if (!row) throw notFound('Conversion not found');
+
+    if (row.runpodJobStatus !== 'COMPLETED') {
+      throw new RpcException({
+        code: status.FAILED_PRECONDITION,
+        message: 'analysis is not completed',
+      });
+    }
+
+    const boxes = request.boxes.map((box) => ({
+      coord: box.coord,
+      page_id: box.pageId,
+    }));
+    const result = await this.prisma.pdfDetail.updateMany({
+      where: {
+        conversionId: request.conversionId,
+        outputKey: request.outputKey,
+      },
+      data: { boxes },
+    });
+    if (result.count === 0) throw notFound('Detail not found');
   }
 }

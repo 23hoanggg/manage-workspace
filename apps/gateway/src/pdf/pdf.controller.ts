@@ -14,6 +14,8 @@ import {
   Redirect,
   UploadedFiles,
   UseInterceptors,
+  Patch,
+  Body,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import type { ClientGrpc } from '@nestjs/microservices';
@@ -24,6 +26,7 @@ import {
   type PdfServiceClient,
 } from '../../../../proto/generated/pdf.js';
 import { UserMetadata } from '../auth/user.decorator.js';
+import { UpdateDetailDto } from './dto/update-detail.dto.js';
 
 const MAX_FILES = 10;
 const MAX_FILE_SIZE_MB = 20;
@@ -102,7 +105,7 @@ export class PdfController implements OnModuleInit {
     );
   }
 
-  // Xoá PDF: user xoá được file của mình (pdf-service tự chặn file của người khác), admin xoá được tất cả
+  // Xoá PDF
   @Delete(':id')
   @HttpCode(204)
   async remove(@Param('id') id: string, @UserMetadata() metadata: Metadata) {
@@ -120,7 +123,7 @@ export class PdfController implements OnModuleInit {
   async pageImage(
     @Param('id') id: string,
     @Param('page', ParseIntPipe) page: number,
-    @Query('download') download: string | undefined, // ?download=true → tải về
+    @Query('download') download: string | undefined,
     @UserMetadata() metadata: Metadata,
   ) {
     const { url } = await firstValueFrom(
@@ -130,5 +133,25 @@ export class PdfController implements OnModuleInit {
       ),
     );
     return { url };
+  }
+
+  // update detail
+  @Patch(':id/details/:outputKey')
+  updateDetail(
+    @Param('id') id: string,
+    @Param('outputKey') outputKey: string,
+    @Body() dto: UpdateDetailDto,
+    @UserMetadata() metadata: Metadata,
+  ) {
+    const boxes = dto.boxes.map((box) => ({
+      coord: box.coord,
+      pageId: box.page_id,
+    }));
+    return firstValueFrom(
+      this.pdfService.updateDetail(
+        { conversionId: id, outputKey, boxes },
+        metadata,
+      ),
+    );
   }
 }

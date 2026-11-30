@@ -8,6 +8,7 @@ service PdfService {
   rpc GetConversion(GetConversionRequest) returns (Conversion);
   rpc GetPageImageUrl(GetPageImageUrlRequest) returns (PageImageUrl);
   rpc DeleteConversion(DeleteConversionRequest) returns (Empty);
+  rpc UpdateDetail(UpdateDetailRequest) returns (Empty);
 }
 
 message Empty {}
@@ -33,7 +34,7 @@ message Conversion {
   repeated Page pages = 9;
   // runpod
   string runpod_job_status = 10;
-  optional string file_overall = 11; // OK / NG
+  optional string file_overall = 11;
   optional string output_error = 12;
   optional string details_json = 13;
 }
@@ -88,4 +89,17 @@ message PageImageUrl {
 
 message DeleteConversionRequest {
   string id = 1;
+}
+
+// box
+message Box {
+  repeated double coord = 1;
+  int32 page_id = 2;
+}
+
+// edit detail
+message UpdateDetailRequest {
+  string conversion_id = 1;
+  string output_key = 2;
+  repeated Box boxes = 3;
 }

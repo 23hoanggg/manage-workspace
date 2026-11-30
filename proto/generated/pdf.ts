@@ -38,12 +38,8 @@ export interface Conversion {
   pages: Page[];
   /** runpod */
   runpodJobStatus: string;
-  /** OK / NG */
   fileOverall?: string | undefined;
-  outputError?:
-    | string
-    | undefined;
-  /** JSON string of PdfDetail[], only in GetConversion */
+  outputError?: string | undefined;
   detailsJson?: string | undefined;
 }
 
@@ -99,6 +95,19 @@ export interface DeleteConversionRequest {
   id: string;
 }
 
+/** box */
+export interface Box {
+  coord: number[];
+  pageId: number;
+}
+
+/** edit detail */
+export interface UpdateDetailRequest {
+  conversionId: string;
+  outputKey: string;
+  boxes: Box[];
+}
+
 export const PDF_PACKAGE_NAME = "pdf";
 
 export interface PdfServiceClient {
@@ -111,6 +120,8 @@ export interface PdfServiceClient {
   getPageImageUrl(request: GetPageImageUrlRequest, metadata?: Metadata): Observable<PageImageUrl>;
 
   deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Observable<Empty>;
+
+  updateDetail(request: UpdateDetailRequest, metadata?: Metadata): Observable<Empty>;
 }
 
 export interface PdfServiceController {
@@ -135,6 +146,8 @@ export interface PdfServiceController {
   ): Promise<PageImageUrl> | Observable<PageImageUrl> | PageImageUrl;
 
   deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
+
+  updateDetail(request: UpdateDetailRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
 }
 
 export function PdfServiceControllerMethods() {
@@ -145,6 +158,7 @@ export function PdfServiceControllerMethods() {
       "getConversion",
       "getPageImageUrl",
       "deleteConversion",
+      "updateDetail",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

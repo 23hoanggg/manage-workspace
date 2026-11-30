@@ -7,6 +7,7 @@ import {
   type GetPageImageUrlRequest,
   type ListConversionsRequest,
   type PdfServiceController,
+  type UpdateDetailRequest,
   PdfServiceControllerMethods,
 } from '../../../../proto/generated/pdf.js';
 import { PdfService } from './pdf.service.js';
@@ -43,6 +44,12 @@ export class PdfController implements PdfServiceController {
   // delete job
   async deleteConversion(request: DeleteConversionRequest, metadata: Metadata) {
     await this.pdfService.remove(request.id, getUserId(metadata));
+    return {};
+  }
+
+  //update detail
+  async updateDetail(request: UpdateDetailRequest, metadata: Metadata) {
+    await this.pdfService.updateDetail(request, getUserId(metadata));
     return {};
   }
 }
