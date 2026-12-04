@@ -12,6 +12,9 @@ import type { RunpodJobData, RunpodPollJobData } from './runpod.types.js';
 
 type RunpodJob = Job<RunpodJobData>;
 
+const INITIAL_POLL_DELAY_MS = 5000;
+
+// runpod_queue
 @Processor(QUEUE.RUNPOD)
 export class RunpodProcessor extends WorkerHost {
   constructor(
@@ -22,36 +25,45 @@ export class RunpodProcessor extends WorkerHost {
     super();
   }
 
-  async process(job: RunpodJob) {
+  // handle job
+  async process(job: RunpodJob): Promise<void> {
     const { file_id, file_path } = job.data;
 
     const runpodJobId = await this.runpod.run(file_path);
     console.log(
-      `[runpod_queue] file ${file_id}: =>  runpod job ${runpodJobId}`,
+      `[runpod_queue] file ${file_id}: submitted runpod job ${runpodJobId}`,
     );
 
-    // update db
     await this.prisma.pdfConversion.updateMany({
       where: { id: file_id },
       data: {
-        runpodJobId: runpodJobId,
+        runpodJobId,
         runpodJobStatus: 'PROCESSING',
       },
     });
 
-    const pollData: RunpodPollJobData = { file_id, runpodJobId };
+    const pollData: RunpodPollJobData = {
+      file_id,
+      runpodJobId,
+      attempt: 1,
+    };
+
     await this.pollQueue.add('poll-status', pollData, {
-      delay: 5000,
+      delay: INITIAL_POLL_DELAY_MS,
       removeOnComplete: true,
     });
   }
 
   @OnWorkerEvent('failed')
-  async onFailed(job: RunpodJob, error: Error) {
+  async onFailed(job: RunpodJob, error: Error): Promise<void> {
     console.error(
       `[runpod_queue] file ${job.data.file_id}: send failed (attempt ${job.attemptsMade}/${job.opts.attempts}): ${error.message}`,
     );
-    if (!job.finishedOn) return; //  retry
+
+    if (!job.finishedOn) {
+      return;
+    }
+
     await this.prisma.pdfConversion.updateMany({
       where: { id: job.data.file_id },
       data: { runpodJobStatus: 'FAILED', outputError: error.message },

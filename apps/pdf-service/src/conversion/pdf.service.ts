@@ -11,18 +11,26 @@ import type {
   ListConversionsRequest,
   ListConversionsResponse,
   PageImageUrl,
+  SaveAddedBoxesRequest,
   UpdateDetailRequest,
   UploadedFile,
 } from '../../../../proto/generated/pdf.js';
 import { PrismaService } from '../database/prisma.service.js';
-import type { PdfConversion } from '../generated/prisma/client.js';
+import type { PdfConversion, Prisma } from '../generated/prisma/client.js';
 import { QUEUE } from '../queues.js';
 import { RunpodService } from '../runpod/runpod.service.js';
 import { pdfFolder, S3Service } from '../storage/s3.service.js';
-import { toConversion } from './pdf.mapper.js';
+import { toConversion, toStoredBoxes } from './pdf.mapper.js';
 
-function notFound(message: string) {
+const DEFAULT_PAGE = 1;
+const DEFAULT_PAGE_SIZE = 20;
+
+function notFound(message: string): RpcException {
   return new RpcException({ code: status.NOT_FOUND, message });
+}
+
+function failedPrecondition(message: string): RpcException {
+  return new RpcException({ code: status.FAILED_PRECONDITION, message });
 }
 
 @Injectable()
@@ -34,7 +42,16 @@ export class PdfService {
     private readonly runpod: RunpodService,
   ) {}
 
-  // create job convert
+  // get user file
+  private async getOwnConversion(id: string, userId: string) {
+    const row = await this.prisma.pdfConversion.findFirst({
+      where: { id, createdById: userId },
+    });
+    if (!row) throw notFound('Conversion not found');
+    return row;
+  }
+
+  // upload s3
   async create(
     files: UploadedFile[],
     createdById: string,
@@ -49,21 +66,18 @@ export class PdfService {
       };
     });
 
-    // upload all to s3
     await Promise.all(
-      conversions.map((conversion, i) =>
+      conversions.map((conversion, index) =>
         this.s3.putObject(
           conversion.fileKey,
-          files[i].content,
+          files[index].content,
           'application/pdf',
         ),
       ),
     );
 
-    // save db
     await this.prisma.pdfConversion.createMany({ data: conversions });
 
-    // add pdf job to queue
     await this.pdfQueue.addBulk(
       conversions.map((conversion) => ({
         name: 'process-pdf',
@@ -72,27 +86,40 @@ export class PdfService {
       })),
     );
 
-    // analyze file
     await this.runpod.analyze(conversions);
 
     return { ids: conversions.map((conversion) => conversion.id) };
   }
 
-  // get jobs + pagination + filter
+  // find all
   async findAll(
     request: ListConversionsRequest,
     userId: string,
   ): Promise<ListConversionsResponse> {
-    const page = request.page || 1;
-    const pageSize = request.pageSize || 20;
+    let page = DEFAULT_PAGE;
+    if (request.page >= 1) {
+      page = request.page;
+    }
 
-    const where = {
+    let pageSize = DEFAULT_PAGE_SIZE;
+    if (request.pageSize >= 1) {
+      pageSize = request.pageSize;
+    }
+
+    const where: Prisma.PdfConversionWhereInput = {
       createdById: userId,
-      status: request.status as PdfConversion['status'] | undefined,
-      originalName: request.search
-        ? { contains: request.search, mode: 'insensitive' as const }
-        : undefined,
     };
+
+    if (request.status !== undefined) {
+      where.status = request.status as PdfConversion['status'];
+    }
+
+    if (request.search && request.search.trim() !== '') {
+      where.originalName = {
+        contains: request.search.trim(),
+        mode: 'insensitive',
+      };
+    }
 
     const [rows, total] = await Promise.all([
       this.prisma.pdfConversion.findMany({
@@ -112,7 +139,7 @@ export class PdfService {
     };
   }
 
-  // get job
+  // find one
   async findOne(id: string, userId: string): Promise<Conversion> {
     const row = await this.prisma.pdfConversion.findFirst({
       where: { id, createdById: userId },
@@ -121,17 +148,19 @@ export class PdfService {
         details: true,
       },
     });
-    if (!row) throw notFound('Conversion not found');
 
-    // sort
-    const details = row.details.sort((a, b) =>
-      a.outputKey.localeCompare(b.outputKey, 'en', { numeric: true }),
+    if (!row) {
+      throw notFound('Conversion not found');
+    }
+
+    const sortedDetails = [...row.details].sort((first, second) =>
+      first.outputKey.localeCompare(second.outputKey, 'en', { numeric: true }),
     );
 
-    return toConversion(row, row.pages, details);
+    return toConversion(row, row.pages, sortedDetails);
   }
 
-  // get link presigned img
+  // get img url
   async getPageImageUrl(
     request: GetPageImageUrlRequest,
     userId: string,
@@ -143,59 +172,89 @@ export class PdfService {
         conversion: { createdById: userId },
       },
     });
-    if (!page) throw notFound('Page not found');
 
-    const downloadName = request.download
-      ? `page-${page.pageNumber}.jpg`
-      : undefined;
-    return { url: await this.s3.getPresignedUrl(page.key, { downloadName }) };
-  }
-
-  // delete s3 + job
-  async remove(id: string, userId: string): Promise<void> {
-    const row = await this.prisma.pdfConversion.findFirst({
-      where: { id, createdById: userId },
-    });
-    if (!row) throw notFound('Conversion not found');
-
-    if (row.status === 'PROCESSING' || row.runpodJobStatus === 'PROCESSING') {
-      throw new RpcException({
-        code: status.FAILED_PRECONDITION,
-        message: 'File is being processed, try again later',
-      });
+    if (!page) {
+      throw notFound('Page not found');
     }
 
-    // delete s3 (pdf + img) → queue job → db
+    let downloadName: string | undefined;
+    if (request.download) {
+      downloadName = `page-${page.pageNumber}.jpg`;
+    }
+
+    const url = await this.s3.getPresignedUrl(page.key, { downloadName });
+    return { url };
+  }
+
+  // remove file
+  async remove(id: string, userId: string): Promise<void> {
+    const row = await this.getOwnConversion(id, userId);
+
+    if (row.status === 'PROCESSING' || row.runpodJobStatus === 'PROCESSING') {
+      throw failedPrecondition('File is being processed, try again later');
+    }
+
     await this.s3.deleteFolder(pdfFolder(id));
     await this.pdfQueue.remove(id);
+    await this.runpod.cancel(id);
     await this.prisma.pdfConversion.delete({ where: { id } });
   }
 
-  //update
-  async updateDetail(request: UpdateDetailRequest, userId: string) {
-    const row = await this.prisma.pdfConversion.findFirst({
-      where: { id: request.conversionId, createdById: userId },
-    });
-    if (!row) throw notFound('Conversion not found');
+  // update box
+  async updateDetail(
+    request: UpdateDetailRequest,
+    userId: string,
+  ): Promise<void> {
+    const row = await this.getOwnConversion(request.conversionId, userId);
 
     if (row.runpodJobStatus !== 'COMPLETED') {
-      throw new RpcException({
-        code: status.FAILED_PRECONDITION,
-        message: 'analysis is not completed',
-      });
+      throw failedPrecondition('Analysis is not completed');
     }
 
-    const boxes = request.boxes.map((box) => ({
-      coord: box.coord,
-      page_id: box.pageId,
-    }));
     const result = await this.prisma.pdfDetail.updateMany({
       where: {
         conversionId: request.conversionId,
         outputKey: request.outputKey,
+        isAdded: false,
       },
-      data: { boxes },
+      data: { boxes: toStoredBoxes(request.boxes) },
     });
-    if (result.count === 0) throw notFound('Detail not found');
+
+    if (result.count === 0) {
+      throw notFound('Detail not found');
+    }
+  }
+
+  // save box
+  async saveAddedBoxes(
+    request: SaveAddedBoxesRequest,
+    userId: string,
+  ): Promise<void> {
+    const { conversionId } = request;
+    const row = await this.getOwnConversion(conversionId, userId);
+
+    if (row.status !== 'COMPLETED') {
+      throw failedPrecondition('Pages are not converted yet');
+    }
+
+    const details: Prisma.PdfDetailCreateManyInput[] = [];
+    for (const addedBox of request.addedBoxes) {
+      if (!addedBox.box) continue;
+      details.push({
+        conversionId,
+        outputKey: addedBox.outputKey,
+        overall: 'NG',
+        text: [],
+        isAdded: true,
+        boxes: toStoredBoxes([addedBox.box]),
+      });
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.pdfDetail.deleteMany({
+        where: { conversionId, isAdded: true },
+      }),
+      this.prisma.pdfDetail.createMany({ data: details }),
+    ]);
   }
 }

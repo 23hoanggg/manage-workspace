@@ -1,18 +1,20 @@
-// input runpod
-export type RunpodJobData = {
+// runpod_queue
+export interface RunpodJobData {
   file_id: string;
   file_path: string;
-};
+}
 
-//  runpod_poll_queue
-export type RunpodPollJobData = {
+// runpod_poll_queue
+export interface RunpodPollJobData {
   file_id: string;
   runpodJobId: string;
-};
+  attempt: number;
+}
 
+// runpod output
 export type RunpodOutput = {
   file_overall: string; // OK / NG
-  detail: Record<string, RunpodDetail>; // key
+  detail: Record<string, RunpodDetail>;
 };
 
 export type RunpodDetail = {
@@ -23,7 +25,6 @@ export type RunpodDetail = {
   };
 };
 
-// box
 export type RunpodBox = {
   coord: [number, number, number, number];
   page_id: number;

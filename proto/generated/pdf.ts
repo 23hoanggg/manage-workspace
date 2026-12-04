@@ -13,7 +13,7 @@ export const protobufPackage = "pdf";
 
 export const protobufFileName = "pdf.proto";
 
-/** pdf status */
+/** trang thai pdf */
 export enum ConversionStatus {
   PENDING = "PENDING",
   PROCESSING = "PROCESSING",
@@ -25,7 +25,7 @@ export enum ConversionStatus {
 export interface Empty {
 }
 
-/** pdf upload */
+/** file pdf upload */
 export interface Conversion {
   id: string;
   originalName: string;
@@ -40,10 +40,19 @@ export interface Conversion {
   runpodJobStatus: string;
   fileOverall?: string | undefined;
   outputError?: string | undefined;
-  detailsJson?: string | undefined;
+  details: Detail[];
 }
 
-/** page convert */
+/** muc ket qua (runpod / them tay) */
+export interface Detail {
+  outputKey: string;
+  overall: string;
+  text: string[];
+  boxes: Box[];
+  isAdded: boolean;
+}
+
+/** trang da doi sang anh */
 export interface Page {
   pageNumber: number;
   size: number;
@@ -86,7 +95,7 @@ export interface GetPageImageUrlRequest {
   download: boolean;
 }
 
-/** presigned url */
+/** link tam (presigned) */
 export interface PageImageUrl {
   url: string;
 }
@@ -101,11 +110,24 @@ export interface Box {
   pageId: number;
 }
 
-/** edit detail */
+/** sua box */
 export interface UpdateDetailRequest {
   conversionId: string;
   outputKey: string;
   boxes: Box[];
+}
+
+/** box them tay */
+export interface AddedBox {
+  /** key ngan do FE tao */
+  outputKey: string;
+  box?: Box | undefined;
+}
+
+/** luu box them tay */
+export interface SaveAddedBoxesRequest {
+  conversionId: string;
+  addedBoxes: AddedBox[];
 }
 
 export const PDF_PACKAGE_NAME = "pdf";
@@ -122,6 +144,8 @@ export interface PdfServiceClient {
   deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Observable<Empty>;
 
   updateDetail(request: UpdateDetailRequest, metadata?: Metadata): Observable<Empty>;
+
+  saveAddedBoxes(request: SaveAddedBoxesRequest, metadata?: Metadata): Observable<Empty>;
 }
 
 export interface PdfServiceController {
@@ -148,6 +172,8 @@ export interface PdfServiceController {
   deleteConversion(request: DeleteConversionRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
 
   updateDetail(request: UpdateDetailRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
+
+  saveAddedBoxes(request: SaveAddedBoxesRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
 }
 
 export function PdfServiceControllerMethods() {
@@ -159,6 +185,7 @@ export function PdfServiceControllerMethods() {
       "getPageImageUrl",
       "deleteConversion",
       "updateDetail",
+      "saveAddedBoxes",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

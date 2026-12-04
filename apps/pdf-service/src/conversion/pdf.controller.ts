@@ -7,49 +7,58 @@ import {
   type GetPageImageUrlRequest,
   type ListConversionsRequest,
   type PdfServiceController,
+  type SaveAddedBoxesRequest,
   type UpdateDetailRequest,
   PdfServiceControllerMethods,
 } from '../../../../proto/generated/pdf.js';
 import { PdfService } from './pdf.service.js';
 
-function getUserId(metadata: Metadata) {
+// lay user-id tu metadata (gateway gui sang)
+function getUserId(metadata: Metadata): string {
   return metadata.get('user-id')[0] as string;
 }
 
+// nhan gRPC, chuyen sang PdfService
 @Controller()
 @PdfServiceControllerMethods()
 export class PdfController implements PdfServiceController {
   constructor(private readonly pdfService: PdfService) {}
 
-  // create job
+  // upload pdf
   createConversions(request: CreateConversionsRequest, metadata: Metadata) {
     return this.pdfService.create(request.files, getUserId(metadata));
   }
 
-  // get jobs
+  // danh sach file
   listConversions(request: ListConversionsRequest, metadata: Metadata) {
     return this.pdfService.findAll(request, getUserId(metadata));
   }
 
-  // get job
+  // chi tiet 1 file
   getConversion(request: GetConversionRequest, metadata: Metadata) {
     return this.pdfService.findOne(request.id, getUserId(metadata));
   }
 
-  // get link img
+  // link anh 1 trang
   getPageImageUrl(request: GetPageImageUrlRequest, metadata: Metadata) {
     return this.pdfService.getPageImageUrl(request, getUserId(metadata));
   }
 
-  // delete job
+  // xoa file
   async deleteConversion(request: DeleteConversionRequest, metadata: Metadata) {
     await this.pdfService.remove(request.id, getUserId(metadata));
     return {};
   }
 
-  //update detail
+  // sua box runpod
   async updateDetail(request: UpdateDetailRequest, metadata: Metadata) {
     await this.pdfService.updateDetail(request, getUserId(metadata));
+    return {};
+  }
+
+  // luu box them tay
+  async saveAddedBoxes(request: SaveAddedBoxesRequest, metadata: Metadata) {
+    await this.pdfService.saveAddedBoxes(request, getUserId(metadata));
     return {};
   }
 }

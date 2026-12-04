@@ -1,21 +1,22 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   DefaultValuePipe,
   Delete,
-  HttpCode,
   Get,
+  HttpCode,
   Inject,
   OnModuleInit,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
+  Put,
   Query,
   Redirect,
   UploadedFiles,
   UseInterceptors,
-  Patch,
-  Body,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import type { ClientGrpc } from '@nestjs/microservices';
@@ -26,65 +27,78 @@ import {
   type PdfServiceClient,
 } from '../../../../proto/generated/pdf.js';
 import { UserMetadata } from '../auth/user.decorator.js';
+import { SaveAddedBoxesDto } from './dto/save-added-boxes.dto.js';
 import { UpdateDetailDto } from './dto/update-detail.dto.js';
 
 const MAX_FILES = 10;
 const MAX_FILE_SIZE_MB = 20;
 
-const STATUSES = Object.values(ConversionStatus).filter(
-  (value) => value !== ConversionStatus.UNRECOGNIZED,
-);
+const VALID_STATUSES: ConversionStatus[] = Object.values(
+  ConversionStatus,
+).filter((value) => value !== ConversionStatus.UNRECOGNIZED);
 
+// ten file latin1 -> utf8
+function decodeUploadedFilename(rawName: string): string {
+  return Buffer.from(rawName, 'latin1').toString('utf8');
+}
+
+// REST /pdf -> gRPC pdf-service
 @Controller('pdf')
 export class PdfController implements OnModuleInit {
   private pdfService!: PdfServiceClient;
 
   constructor(@Inject('PDF_PACKAGE') private readonly client: ClientGrpc) {}
 
-  onModuleInit() {
+  onModuleInit(): void {
     this.pdfService = this.client.getService<PdfServiceClient>('PdfService');
   }
 
-  // Upload PDF:
   @Post('to-images')
   @UseInterceptors(
     FilesInterceptor('files', MAX_FILES, {
       limits: { fileSize: MAX_FILE_SIZE_MB * 1024 * 1024 },
-      fileFilter: (_req, file, cb) => {
+      fileFilter: (_req, file, callback) => {
         if (file.mimetype !== 'application/pdf') {
-          return cb(
-            new BadRequestException(`${file.originalname} is not PDF`),
+          callback(
+            new BadRequestException(`${file.originalname} is not a PDF file`),
             false,
           );
+          return;
         }
-        cb(null, true);
+        callback(null, true);
       },
     }),
   )
+  // upload pdf
   convertToImages(
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
     @UserMetadata() metadata: Metadata,
   ) {
-    if (!files?.length) throw new BadRequestException('khong co file');
+    if (!files || files.length === 0) {
+      throw new BadRequestException('No PDF files uploaded');
+    }
 
     const request = {
       files: files.map((file) => ({
-        originalName: Buffer.from(file.originalname, 'latin1').toString('utf8'),
+        originalName: decodeUploadedFilename(file.originalname),
         content: file.buffer,
       })),
     };
+
     return firstValueFrom(this.pdfService.createConversions(request, metadata));
   }
 
+  // gioi han upload + danh sach status
   @Get('config')
   getConfig() {
     return {
       maxFiles: MAX_FILES,
       maxFileSizeMb: MAX_FILE_SIZE_MB,
-      statuses: STATUSES,
+      statuses: VALID_STATUSES,
     };
   }
 
+  // danh sach file
   @Get()
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
@@ -93,7 +107,7 @@ export class PdfController implements OnModuleInit {
     @Query('search') search: string | undefined,
     @UserMetadata() metadata: Metadata,
   ) {
-    if (status && !STATUSES.some((validStatus) => validStatus === status)) {
+    if (status !== undefined && !VALID_STATUSES.includes(status)) {
       throw new BadRequestException(`Invalid status: ${status}`);
     }
 
@@ -105,10 +119,13 @@ export class PdfController implements OnModuleInit {
     );
   }
 
-  // Xoá PDF
+  // xoa file
   @Delete(':id')
   @HttpCode(204)
-  async remove(@Param('id') id: string, @UserMetadata() metadata: Metadata) {
+  async remove(
+    @Param('id') id: string,
+    @UserMetadata() metadata: Metadata,
+  ): Promise<void> {
     await firstValueFrom(this.pdfService.deleteConversion({ id }, metadata));
   }
 
@@ -117,7 +134,7 @@ export class PdfController implements OnModuleInit {
     return firstValueFrom(this.pdfService.getConversion({ id }, metadata));
   }
 
-  // get s3 img
+  // lay anh
   @Get(':id/pages/:page')
   @Redirect()
   async pageImage(
@@ -126,16 +143,17 @@ export class PdfController implements OnModuleInit {
     @Query('download') download: string | undefined,
     @UserMetadata() metadata: Metadata,
   ) {
-    const { url } = await firstValueFrom(
+    const isDownload = download === 'true';
+    const response = await firstValueFrom(
       this.pdfService.getPageImageUrl(
-        { conversionId: id, pageNumber: page, download: download === 'true' },
+        { conversionId: id, pageNumber: page, download: isDownload },
         metadata,
       ),
     );
-    return { url };
+    return { url: response.url };
   }
 
-  // update detail
+  // sua box
   @Patch(':id/details/:outputKey')
   updateDetail(
     @Param('id') id: string,
@@ -143,13 +161,24 @@ export class PdfController implements OnModuleInit {
     @Body() dto: UpdateDetailDto,
     @UserMetadata() metadata: Metadata,
   ) {
-    const boxes = dto.boxes.map((box) => ({
-      coord: box.coord,
-      pageId: box.page_id,
-    }));
     return firstValueFrom(
       this.pdfService.updateDetail(
-        { conversionId: id, outputKey, boxes },
+        { conversionId: id, outputKey, boxes: dto.boxes },
+        metadata,
+      ),
+    );
+  }
+
+  // luu box them tay
+  @Put(':id/added-boxes')
+  saveAddedBoxes(
+    @Param('id') id: string,
+    @Body() dto: SaveAddedBoxesDto,
+    @UserMetadata() metadata: Metadata,
+  ) {
+    return firstValueFrom(
+      this.pdfService.saveAddedBoxes(
+        { conversionId: id, addedBoxes: dto.addedBoxes },
         metadata,
       ),
     );

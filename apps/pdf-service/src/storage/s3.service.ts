@@ -2,40 +2,55 @@ import { Injectable } from '@nestjs/common';
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
-  PutObjectCommand,
   ListObjectsV2Command,
+  PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
+const DEFAULT_PRESIGN_EXPIRES_SECONDS = 15 * 60;
+
 const BUCKET = process.env.AWS_S3_DEFAULT_BUCKET;
 const BASE_PATH = process.env.AWS_S3_BASE_PATH;
 
-// folder path
-export function pdfFolder(conversionId: string) {
-  return [BASE_PATH, 'pdf', conversionId].filter(Boolean).join('/') + '/';
+//  "<base>/pdf/<id>/" || "pdf/<id>/"
+export function pdfFolder(conversionId: string): string {
+  if (BASE_PATH) return `${BASE_PATH}/pdf/${conversionId}/`;
+  return `pdf/${conversionId}/`;
 }
 
-// input path
-export function removeBasePath(key: string) {
-  return BASE_PATH ? key.replace(`${BASE_PATH}/`, '') : key;
+// remove base path
+export function removeBasePath(key: string): string {
+  if (!BASE_PATH) return key;
+  return key.replace(`${BASE_PATH}/`, '');
 }
 
-type PresignOptions = {
+export interface PresignOptions {
   downloadName?: string;
   expiresIn?: number;
-};
+}
 
 @Injectable()
 export class S3Service {
-  private readonly client = new S3Client({
-    endpoint: process.env.S3_ENDPOINT,
-    forcePathStyle: !!process.env.S3_ENDPOINT,
-    region: process.env.AWS_DEFAULT_REGION,
-  });
+  private readonly client: S3Client;
+
+  constructor() {
+    const endpoint = process.env.S3_ENDPOINT;
+    const usePathStyle = Boolean(endpoint);
+
+    this.client = new S3Client({
+      endpoint,
+      forcePathStyle: usePathStyle,
+      region: process.env.AWS_DEFAULT_REGION,
+    });
+  }
 
   // upload file
-  async putObject(key: string, body: Uint8Array, contentType: string) {
+  async putObject(
+    key: string,
+    body: Uint8Array,
+    contentType: string,
+  ): Promise<void> {
     await this.client.send(
       new PutObjectCommand({
         Bucket: BUCKET,
@@ -46,48 +61,56 @@ export class S3Service {
     );
   }
 
-  // buffer -> convert img
+  // download file
   async getObject(key: string): Promise<Buffer> {
     const response = await this.client.send(
-      new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+      new GetObjectCommand({
+        Bucket: BUCKET,
+        Key: key,
+      }),
     );
-    return Buffer.from(await response.Body!.transformToByteArray());
+
+    const bytes = await response.Body!.transformToByteArray();
+    return Buffer.from(bytes);
   }
 
-  // get presign link img
-  getPresignedUrl(
-    key: string,
-    { downloadName, expiresIn = 15 * 60 }: PresignOptions = {},
-  ) {
+  // get url img
+  getPresignedUrl(key: string, options?: PresignOptions): Promise<string> {
+    let expiresIn = DEFAULT_PRESIGN_EXPIRES_SECONDS;
+    if (options && options.expiresIn !== undefined) {
+      expiresIn = options.expiresIn;
+    }
+
+    let contentDisposition: string | undefined;
+    if (options && options.downloadName) {
+      contentDisposition = `attachment; filename="${options.downloadName}"`;
+    }
+
     const command = new GetObjectCommand({
       Bucket: BUCKET,
       Key: key,
-      ResponseContentDisposition: downloadName
-        ? `attachment; filename="${downloadName}"`
-        : undefined,
+      ResponseContentDisposition: contentDisposition,
     });
+
     return getSignedUrl(this.client, command, { expiresIn });
   }
 
   // delete folder
-  async deleteFolder(prefix: string) {
-    const listObjectsResult = await this.client.send(
-      new ListObjectsV2Command({
-        Bucket: BUCKET,
-        Prefix: prefix,
-      }),
+  async deleteFolder(prefix: string): Promise<void> {
+    const listResult = await this.client.send(
+      new ListObjectsV2Command({ Bucket: BUCKET, Prefix: prefix }),
     );
-    const objects = listObjectsResult.Contents ?? [];
+
+    const objects = listResult.Contents || [];
     if (objects.length === 0) return;
 
-    const objectIdentifiers = objects.map((o) => ({ Key: o.Key }));
     await this.client.send(
       new DeleteObjectsCommand({
         Bucket: BUCKET,
-        Delete: { Objects: objectIdentifiers },
+        Delete: { Objects: objects.map((object) => ({ Key: object.Key })) },
       }),
     );
 
-    if (listObjectsResult.IsTruncated) await this.deleteFolder(prefix);
+    if (listResult.IsTruncated) await this.deleteFolder(prefix);
   }
 }

@@ -9,11 +9,12 @@ service PdfService {
   rpc GetPageImageUrl(GetPageImageUrlRequest) returns (PageImageUrl);
   rpc DeleteConversion(DeleteConversionRequest) returns (Empty);
   rpc UpdateDetail(UpdateDetailRequest) returns (Empty);
+  rpc SaveAddedBoxes(SaveAddedBoxesRequest) returns (Empty);
 }
 
 message Empty {}
 
-//pdf status
+// trang thai pdf
 enum ConversionStatus {
   PENDING = 0;
   PROCESSING = 1;
@@ -21,7 +22,7 @@ enum ConversionStatus {
   FAILED = 3;
 }
 
-// pdf upload
+// file pdf upload
 message Conversion {
   string id = 1;
   string original_name = 2;
@@ -36,10 +37,19 @@ message Conversion {
   string runpod_job_status = 10;
   optional string file_overall = 11;
   optional string output_error = 12;
-  optional string details_json = 13;
+  repeated Detail details = 13;
 }
 
-// page convert
+// muc ket qua (runpod / them tay)
+message Detail {
+  string output_key = 1;
+  string overall = 2;
+  repeated string text = 3;
+  repeated Box boxes = 4;
+  bool is_added = 5;
+}
+
+// trang da doi sang anh
 message Page {
   int32 page_number = 1;
   int32 size = 2;
@@ -82,7 +92,7 @@ message GetPageImageUrlRequest {
   bool download = 3;
 }
 
-// presigned url
+// link tam (presigned)
 message PageImageUrl {
   string url = 1;
 }
@@ -97,9 +107,21 @@ message Box {
   int32 page_id = 2;
 }
 
-// edit detail
+// sua box
 message UpdateDetailRequest {
   string conversion_id = 1;
   string output_key = 2;
   repeated Box boxes = 3;
+}
+
+// box them tay
+message AddedBox {
+  string output_key = 1; // key ngan do FE tao
+  Box box = 2;
+}
+
+// luu box them tay
+message SaveAddedBoxesRequest {
+  string conversion_id = 1;
+  repeated AddedBox added_boxes = 2;
 }

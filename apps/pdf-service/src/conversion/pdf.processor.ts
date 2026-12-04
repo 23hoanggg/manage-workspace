@@ -7,8 +7,8 @@ import { pdfFolder, S3Service } from '../storage/s3.service.js';
 
 type PdfJob = Job<{ conversionId: string }>;
 
-// pdf_queue: pdf (s3) → img per page → s3 → db
-@Processor(QUEUE.PDF, { concurrency: 3 }) // max 3 pdf
+// pdf_queue: pdf (s3) -> anh tung trang -> s3 -> db
+@Processor(QUEUE.PDF, { concurrency: 3 }) // toi da 3 pdf
 export class PdfProcessor extends WorkerHost {
   constructor(
     private readonly pdfConverter: PdfConverterService,
@@ -18,23 +18,22 @@ export class PdfProcessor extends WorkerHost {
     super();
   }
 
-  // handle pdf job - bullmq
+  // pdf job bullmq
   async process(job: PdfJob) {
     const { conversionId } = job.data;
 
-    // find conversion
     const conversion = await this.prisma.pdfConversion.findUnique({
       where: { id: conversionId },
     });
     if (!conversion) return;
 
-    // update status → PROCESSING (FE)
+    // cap nhat status -> PROCESSING (FE)
     await this.prisma.pdfConversion.update({
       where: { id: conversionId },
       data: { status: 'PROCESSING', error: null },
     });
 
-    // convert img (get s3)
+    // extract pdf -> img (s3)
     const buffer = await this.s3.getObject(conversion.fileKey);
     const images = await this.pdfConverter
       .convertPdfToImages(buffer)
@@ -50,7 +49,7 @@ export class PdfProcessor extends WorkerHost {
       pages.push({ pageNumber, key, size: image.length });
     }
 
-    // save to db
+    // save db
     await this.prisma.pdfConversion.update({
       where: { id: conversionId },
       data: {

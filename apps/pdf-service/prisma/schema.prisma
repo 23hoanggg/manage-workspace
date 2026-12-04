@@ -47,7 +47,7 @@ model PdfConversion {
   @@index([createdAt])
 }
 
-// 1 page pdf
+// 1 trang pdf
 model PdfPage {
   id         String @id @default(cuid())
   pageNumber Int
@@ -66,6 +66,7 @@ model PdfDetail {
   overall   String // OK / NG
   text      String[]
   boxes     Json
+  isAdded   Boolean  @default(false)
 
   conversionId String
   conversion   PdfConversion @relation(fields: [conversionId], references: [id], onDelete: Cascade)

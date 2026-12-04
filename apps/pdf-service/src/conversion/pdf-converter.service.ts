@@ -13,6 +13,7 @@ const pdfjsDir = path.dirname(
 );
 const wasmUrl = path.join(pdfjsDir, 'wasm') + path.sep;
 
+// anh cua 1 trang
 export interface PageImage {
   pageNumber: number;
   image: Buffer;
@@ -22,7 +23,7 @@ export interface PageImage {
 export class PdfConverterService {
   async convertPdfToImages(buffer: Buffer): Promise<PageImage[]> {
     const document = await pdf(buffer, {
-      scale: 2,
+      scale: 1,
       format: 'jpeg',
       docInitParams: { wasmUrl },
     });
