@@ -19,7 +19,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { PdfConversion, Prisma } from '../generated/prisma/client.js';
 import { QUEUE } from '../queues.js';
 import { RunpodService } from '../runpod/runpod.service.js';
-import { pdfFolder, S3Service } from '../storage/s3.service.js';
+import { pdfFolder, S3Service, thumbKey } from '../storage/s3.service.js';
 import { toConversion, toStoredBoxes } from './pdf.mapper.js';
 
 const DEFAULT_PAGE = 1;
@@ -182,7 +182,12 @@ export class PdfService {
       downloadName = `page-${page.pageNumber}.jpg`;
     }
 
-    const url = await this.s3.getPresignedUrl(page.key, { downloadName });
+    // thumbnail
+    let key = page.key;
+    if (request.thumb) key = thumbKey(page.key);
+
+    const url = await this.s3.getPresignedUrl(key, { downloadName });
+    console.log(url);
     return { url };
   }
 

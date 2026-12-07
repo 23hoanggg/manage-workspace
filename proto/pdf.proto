@@ -90,6 +90,7 @@ message GetPageImageUrlRequest {
   string conversion_id = 1;
   int32 page_number = 2;
   bool download = 3;
+  bool thumb = 4;
 }
 
 // link tam (presigned)
@@ -116,7 +117,7 @@ message UpdateDetailRequest {
 
 // box them tay
 message AddedBox {
-  string output_key = 1; // key ngan do FE tao
+  string output_key = 1;
   Box box = 2;
 }
 

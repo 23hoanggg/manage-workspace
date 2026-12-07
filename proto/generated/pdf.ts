@@ -93,6 +93,8 @@ export interface GetPageImageUrlRequest {
   conversionId: string;
   pageNumber: number;
   download: boolean;
+  /** true = lay thumbnail */
+  thumb: boolean;
 }
 
 /** link tam (presigned) */

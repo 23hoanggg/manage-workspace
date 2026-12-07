@@ -141,12 +141,19 @@ export class PdfController implements OnModuleInit {
     @Param('id') id: string,
     @Param('page', ParseIntPipe) page: number,
     @Query('download') download: string | undefined,
+    @Query('thumb') thumb: string | undefined,
     @UserMetadata() metadata: Metadata,
   ) {
     const isDownload = download === 'true';
+    const isThumb = thumb === 'true';
     const response = await firstValueFrom(
       this.pdfService.getPageImageUrl(
-        { conversionId: id, pageNumber: page, download: isDownload },
+        {
+          conversionId: id,
+          pageNumber: page,
+          download: isDownload,
+          thumb: isThumb,
+        },
         metadata,
       ),
     );

@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { pdf } from 'pdf-to-img';
+import sharp from 'sharp';
 
 // xu ly warning: wasm -> anh trang
 const requireFromRoot = createRequire(path.join(process.cwd(), 'package.json'));
@@ -12,6 +13,8 @@ const pdfjsDir = path.dirname(
   requireFromPdfToImg.resolve('pdfjs-dist/package.json'),
 );
 const wasmUrl = path.join(pdfjsDir, 'wasm') + path.sep;
+
+const THUMB_WIDTH = 240;
 
 // anh cua 1 trang
 export interface PageImage {
@@ -38,5 +41,13 @@ export class PdfConverterService {
     } finally {
       await document.destroy();
     }
+  }
+
+  // preview img
+  createThumbnail(image: Buffer): Promise<Buffer> {
+    return sharp(image)
+      .resize({ width: THUMB_WIDTH })
+      .jpeg({ quality: 70 })
+      .toBuffer();
   }
 }

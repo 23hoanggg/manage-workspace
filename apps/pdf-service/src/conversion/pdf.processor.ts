@@ -3,7 +3,7 @@ import { Job, UnrecoverableError } from 'bullmq';
 import { PdfConverterService } from './pdf-converter.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { QUEUE } from '../queues.js';
-import { pdfFolder, S3Service } from '../storage/s3.service.js';
+import { pdfFolder, S3Service, thumbKey } from '../storage/s3.service.js';
 
 type PdfJob = Job<{ conversionId: string }>;
 
@@ -46,6 +46,11 @@ export class PdfProcessor extends WorkerHost {
     for (const { pageNumber, image } of images) {
       const key = `${pdfFolder(conversionId)}page-${pageNumber}.jpg`;
       await this.s3.putObject(key, image, 'image/jpeg');
+
+      // thumbnail: page-N-thumb.jpg
+      const thumbnail = await this.pdfConverter.createThumbnail(image);
+      console.log(thumbnail);
+      await this.s3.putObject(thumbKey(key), thumbnail, 'image/jpeg');
       pages.push({ pageNumber, key, size: image.length });
     }
 
