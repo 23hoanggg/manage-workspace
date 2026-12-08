@@ -19,14 +19,11 @@ export class BoxDto {
   @Min(0, { each: true })
   @Max(1, { each: true })
   coord!: number[];
-
-  // so trang, tinh tu 0
   @Min(0)
   @IsInt()
   pageId!: number;
 }
 
-// body sua box runpod
 export class UpdateDetailDto {
   @IsArray()
   @ValidateNested({ each: true })

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import path from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { RpcException } from '@nestjs/microservices';
@@ -179,7 +180,7 @@ export class PdfService {
 
     let downloadName: string | undefined;
     if (request.download) {
-      downloadName = `page-${page.pageNumber}.jpg`;
+      downloadName = `page-${page.pageNumber}${path.extname(page.key)}`;
     }
 
     // thumbnail

@@ -19,9 +19,9 @@ export function pdfFolder(conversionId: string): string {
   return `pdf/${conversionId}/`;
 }
 
-// key thumbnail: ".../page-3.jpg" -> ".../page-3-thumb.jpg"
+// key thumbnail
 export function thumbKey(pageKey: string): string {
-  return pageKey.replace(/\.jpg$/, '-thumb.jpg');
+  return pageKey.replace(/\.(jpg|webp)$/, '-thumb.$1');
 }
 
 // remove base path

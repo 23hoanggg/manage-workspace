@@ -15,6 +15,7 @@ const pdfjsDir = path.dirname(
 const wasmUrl = path.join(pdfjsDir, 'wasm') + path.sep;
 
 const THUMB_WIDTH = 240;
+const WEBP_QUALITY = 80;
 
 // anh cua 1 trang
 export interface PageImage {
@@ -27,13 +28,16 @@ export class PdfConverterService {
   async convertPdfToImages(buffer: Buffer): Promise<PageImage[]> {
     const document = await pdf(buffer, {
       scale: 1,
-      format: 'jpeg',
+      format: 'png',
       docInitParams: { wasmUrl },
     });
     try {
       const pages: PageImage[] = [];
       let pageNumber = 1;
-      for await (const image of document) {
+      for await (const png of document) {
+        const image = await sharp(png)
+          .webp({ quality: WEBP_QUALITY })
+          .toBuffer();
         pages.push({ pageNumber, image });
         pageNumber++;
       }
@@ -47,7 +51,7 @@ export class PdfConverterService {
   createThumbnail(image: Buffer): Promise<Buffer> {
     return sharp(image)
       .resize({ width: THUMB_WIDTH })
-      .jpeg({ quality: 70 })
+      .webp({ quality: 70 })
       .toBuffer();
   }
 }
