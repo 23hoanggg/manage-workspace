@@ -16,6 +16,7 @@ const wasmUrl = path.join(pdfjsDir, 'wasm') + path.sep;
 
 const THUMB_WIDTH = 240;
 const WEBP_QUALITY = 80;
+const THUMB_QUALITY = 70;
 
 // anh cua 1 trang
 export interface PageImage {
@@ -51,7 +52,7 @@ export class PdfConverterService {
   createThumbnail(image: Buffer): Promise<Buffer> {
     return sharp(image)
       .resize({ width: THUMB_WIDTH })
-      .webp({ quality: 70 })
+      .webp({ quality: THUMB_QUALITY })
       .toBuffer();
   }
 }

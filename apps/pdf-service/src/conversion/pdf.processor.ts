@@ -44,13 +44,12 @@ export class PdfProcessor extends WorkerHost {
     // upload img s3
     const pages: { pageNumber: number; key: string; size: number }[] = [];
     for (const { pageNumber, image } of images) {
-      const key = `${pdfFolder(conversionId)}page-${pageNumber}.jpg`;
-      await this.s3.putObject(key, image, 'image/jpeg');
+      const key = `${pdfFolder(conversionId)}page-${pageNumber}.webp`;
+      await this.s3.putObject(key, image, 'image/webp');
 
-      // thumbnail: page-N-thumb.jpg
+      // thumbnail: page-N-thumb.webp
       const thumbnail = await this.pdfConverter.createThumbnail(image);
-      console.log(thumbnail);
-      await this.s3.putObject(thumbKey(key), thumbnail, 'image/jpeg');
+      await this.s3.putObject(thumbKey(key), thumbnail, 'image/webp');
       pages.push({ pageNumber, key, size: image.length });
     }
 
