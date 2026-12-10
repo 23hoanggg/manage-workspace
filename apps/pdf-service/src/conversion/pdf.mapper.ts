@@ -29,7 +29,7 @@ export function toStoredBoxes(boxes: Box[]): Prisma.InputJsonArray {
 }
 
 // db -> proto (page_id -> pageId)
-function toDetail(detail: PdfDetail): Detail {
+export function toDetail(detail: PdfDetail): Detail {
   const storedBoxes = detail.boxes as unknown as StoredBox[];
 
   return {

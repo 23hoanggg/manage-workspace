@@ -88,7 +88,7 @@ export class S3Service {
 
     let contentDisposition: string | undefined;
     if (options && options.downloadName) {
-      contentDisposition = `attachment; filename="${options.downloadName}"`;
+      contentDisposition = `attachment; filename*=UTF-8''${encodeURIComponent(options.downloadName)}`;
     }
 
     const command = new GetObjectCommand({

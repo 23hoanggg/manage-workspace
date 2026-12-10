@@ -160,6 +160,19 @@ export class PdfController implements OnModuleInit {
     return { url: response.url };
   }
 
+  // tai pdf da ve box
+  @Get(':id/annotated')
+  @Redirect()
+  async annotatedPdf(
+    @Param('id') id: string,
+    @UserMetadata() metadata: Metadata,
+  ) {
+    const response = await firstValueFrom(
+      this.pdfService.exportAnnotatedPdf({ id }, metadata),
+    );
+    return { url: response.url };
+  }
+
   // sua box
   @Patch(':id/details/:outputKey')
   updateDetail(

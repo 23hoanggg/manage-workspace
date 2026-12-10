@@ -13,12 +13,11 @@ import {
 } from '../../../../proto/generated/pdf.js';
 import { PdfService } from './pdf.service.js';
 
-// lay user-id tu metadata (gateway gui sang)
+// lay user-id tu metadata (gateway)
 function getUserId(metadata: Metadata): string {
   return metadata.get('user-id')[0] as string;
 }
 
-// nhan gRPC, chuyen sang PdfService
 @Controller()
 @PdfServiceControllerMethods()
 export class PdfController implements PdfServiceController {
@@ -60,5 +59,10 @@ export class PdfController implements PdfServiceController {
   async saveAddedBoxes(request: SaveAddedBoxesRequest, metadata: Metadata) {
     await this.pdfService.saveAddedBoxes(request, getUserId(metadata));
     return {};
+  }
+
+  // tai pdf
+  exportAnnotatedPdf(request: GetConversionRequest, metadata: Metadata) {
+    return this.pdfService.exportAnnotatedPdf(request.id, getUserId(metadata));
   }
 }

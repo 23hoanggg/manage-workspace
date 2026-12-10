@@ -7,6 +7,7 @@ import { PdfController } from './conversion/pdf.controller.js';
 import { PdfService } from './conversion/pdf.service.js';
 import { PdfProcessor } from './conversion/pdf.processor.js';
 import { PdfConverterService } from './conversion/pdf-converter.service.js';
+import { PdfAnnotatorService } from './conversion/pdf-annotator.service.js';
 import { RunpodService } from './runpod/runpod.service.js';
 import { RunpodProcessor } from './runpod/runpod.processor.js';
 import { RunpodPollProcessor } from './runpod/runpod-poll.processor.js';
@@ -30,6 +31,7 @@ const redis = {
     PdfService,
     PdfProcessor,
     PdfConverterService,
+    PdfAnnotatorService,
     // runpod: send pdf, check status
     RunpodService,
     RunpodProcessor,

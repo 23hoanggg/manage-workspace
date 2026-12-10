@@ -93,7 +93,6 @@ export interface GetPageImageUrlRequest {
   conversionId: string;
   pageNumber: number;
   download: boolean;
-  /** true = lay thumbnail */
   thumb: boolean;
 }
 
@@ -121,7 +120,6 @@ export interface UpdateDetailRequest {
 
 /** box them tay */
 export interface AddedBox {
-  /** key ngan do FE tao */
   outputKey: string;
   box?: Box | undefined;
 }
@@ -148,6 +146,10 @@ export interface PdfServiceClient {
   updateDetail(request: UpdateDetailRequest, metadata?: Metadata): Observable<Empty>;
 
   saveAddedBoxes(request: SaveAddedBoxesRequest, metadata?: Metadata): Observable<Empty>;
+
+  /** tai pdf da ve box */
+
+  exportAnnotatedPdf(request: GetConversionRequest, metadata?: Metadata): Observable<PageImageUrl>;
 }
 
 export interface PdfServiceController {
@@ -176,6 +178,13 @@ export interface PdfServiceController {
   updateDetail(request: UpdateDetailRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
 
   saveAddedBoxes(request: SaveAddedBoxesRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
+
+  /** tai pdf da ve box */
+
+  exportAnnotatedPdf(
+    request: GetConversionRequest,
+    metadata?: Metadata,
+  ): Promise<PageImageUrl> | Observable<PageImageUrl> | PageImageUrl;
 }
 
 export function PdfServiceControllerMethods() {
@@ -188,6 +197,7 @@ export function PdfServiceControllerMethods() {
       "deleteConversion",
       "updateDetail",
       "saveAddedBoxes",
+      "exportAnnotatedPdf",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

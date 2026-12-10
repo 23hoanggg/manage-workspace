@@ -10,6 +10,7 @@ service PdfService {
   rpc DeleteConversion(DeleteConversionRequest) returns (Empty);
   rpc UpdateDetail(UpdateDetailRequest) returns (Empty);
   rpc SaveAddedBoxes(SaveAddedBoxesRequest) returns (Empty);
+  rpc ExportAnnotatedPdf(GetConversionRequest) returns (PageImageUrl);
 }
 
 message Empty {}

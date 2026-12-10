@@ -21,7 +21,11 @@ import type { PdfConversion, Prisma } from '../generated/prisma/client.js';
 import { QUEUE } from '../queues.js';
 import { RunpodService } from '../runpod/runpod.service.js';
 import { pdfFolder, S3Service, thumbKey } from '../storage/s3.service.js';
-import { toConversion, toStoredBoxes } from './pdf.mapper.js';
+import { toConversion, toDetail, toStoredBoxes } from './pdf.mapper.js';
+import {
+  type AnnotateBox,
+  PdfAnnotatorService,
+} from './pdf-annotator.service.js';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 20;
@@ -41,6 +45,7 @@ export class PdfService {
     private readonly prisma: PrismaService,
     private readonly s3: S3Service,
     private readonly runpod: RunpodService,
+    private readonly annotator: PdfAnnotatorService,
   ) {}
 
   // get user file
@@ -262,5 +267,40 @@ export class PdfService {
       }),
       this.prisma.pdfDetail.createMany({ data: details }),
     ]);
+  }
+
+  // tai pdf
+  async exportAnnotatedPdf(id: string, userId: string): Promise<PageImageUrl> {
+    const row = await this.getOwnConversion(id, userId);
+
+    if (row.status !== 'COMPLETED') {
+      throw failedPrecondition('Pages are not converted yet');
+    }
+
+    const details = await this.prisma.pdfDetail.findMany({
+      where: {
+        conversionId: id,
+        OR: [{ isAdded: true }, { overall: { not: 'OK' } }],
+      },
+    });
+
+    const boxes: AnnotateBox[] = [];
+    for (const detail of details) {
+      for (const box of toDetail(detail).boxes) {
+        boxes.push({ coord: box.coord, pageId: box.pageId });
+      }
+    }
+
+    const original = await this.s3.getObject(row.fileKey);
+    const annotated = await this.annotator.drawBoxes(original, boxes);
+
+    const key = `${pdfFolder(id)}annotated.pdf`;
+    await this.s3.putObject(key, annotated, 'application/pdf');
+
+    const baseName = row.originalName.replace(/\.pdf$/i, '');
+    const url = await this.s3.getPresignedUrl(key, {
+      downloadName: `${baseName}-checked.pdf`,
+    });
+    return { url };
   }
 }
