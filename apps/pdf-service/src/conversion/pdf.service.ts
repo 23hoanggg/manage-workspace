@@ -193,7 +193,6 @@ export class PdfService {
     if (request.thumb) key = thumbKey(page.key);
 
     const url = await this.s3.getPresignedUrl(key, { downloadName });
-    console.log(url);
     return { url };
   }
 
