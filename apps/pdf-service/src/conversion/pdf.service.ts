@@ -286,7 +286,11 @@ export class PdfService {
     const boxes: AnnotateBox[] = [];
     for (const detail of details) {
       for (const box of toDetail(detail).boxes) {
-        boxes.push({ coord: box.coord, pageId: box.pageId });
+        boxes.push({
+          coord: box.coord,
+          pageId: box.pageId,
+          label: detail.outputKey,
+        });
       }
     }
 

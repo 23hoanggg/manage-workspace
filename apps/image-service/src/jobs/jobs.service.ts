@@ -22,7 +22,7 @@ type JobRow = {
   updatedAt: Date;
 };
 
-// Dữ liệu DB → message Job trong proto (proto không có null, không có Date)
+// Dữ liệu DB → message Job trong proto
 function toJob(job: JobRow, shelfCount = 0): Job {
   return {
     id: job.id,

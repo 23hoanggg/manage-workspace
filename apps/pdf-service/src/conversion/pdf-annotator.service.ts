@@ -1,11 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { PDFDocument, type PDFPage, rgb } from 'pdf-lib';
+import {
+  degrees,
+  PDFDocument,
+  type PDFPage,
+  rgb,
+  StandardFonts,
+} from 'pdf-lib';
 
 const RED = rgb(0.937, 0.267, 0.267);
+const WHITE = rgb(1, 1, 1);
+const FONT_SIZE = 15;
 
 export interface AnnotateBox {
   coord: number[];
   pageId: number;
+  label?: string;
 }
 
 interface PdfRect {
@@ -16,62 +25,54 @@ interface PdfRect {
 }
 
 function toPdfRect(page: PDFPage, coord: number[]): PdfRect {
-  // Khoảng cách từ box tới 4 cạnh (0-1)
+  // Khoảng cách từ box tới 4 cạnh của ảnh (0 -> 1)
   const [left, top, boxWidth, boxHeight] = coord;
   const right = 1 - left - boxWidth;
   const bottom = 1 - top - boxHeight;
 
   const { width: pageWidth, height: pageHeight } = page.getSize();
-  console.log('page width: ', pageWidth);
-  console.log('page height: ', pageHeight);
   const angle = page.getRotation().angle;
-  console.log('angle: ', angle);
-
-  let rect: PdfRect;
 
   if (angle === 90) {
-    rect = {
+    return {
       x: top * pageWidth,
       y: left * pageHeight,
       width: boxHeight * pageWidth,
       height: boxWidth * pageHeight,
     };
-  } else if (angle === 180) {
-    rect = {
+  }
+
+  if (angle === 180) {
+    return {
       x: right * pageWidth,
       y: top * pageHeight,
       width: boxWidth * pageWidth,
       height: boxHeight * pageHeight,
     };
-  } else if (angle === 270 || angle === -90) {
-    rect = {
+  }
+
+  if (angle === 270) {
+    return {
       x: bottom * pageWidth,
       y: right * pageHeight,
       width: boxHeight * pageWidth,
       height: boxWidth * pageHeight,
     };
-  } else {
-    rect = {
-      x: left * pageWidth,
-      y: bottom * pageHeight,
-      width: boxWidth * pageWidth,
-      height: boxHeight * pageHeight,
-    };
   }
 
-  console.log('[PdfAnnotator]', {
-    inputCoord: { left, top, boxWidth, boxHeight, right, bottom },
-    pageInfo: { pageWidth, pageHeight, angle },
-    outputRect: rect,
-  });
-
-  return rect;
+  return {
+    x: left * pageWidth,
+    y: bottom * pageHeight,
+    width: boxWidth * pageWidth,
+    height: boxHeight * pageHeight,
+  };
 }
 
 @Injectable()
 export class PdfAnnotatorService {
   async drawBoxes(pdf: Buffer, boxes: AnnotateBox[]): Promise<Uint8Array> {
     const document = await PDFDocument.load(pdf);
+    const font = await document.embedFont(StandardFonts.HelveticaBold);
     const pages = document.getPages();
 
     for (const box of boxes) {
@@ -84,6 +85,33 @@ export class PdfAnnotatorService {
         borderColor: RED,
         borderWidth: 1.5,
       });
+
+      if (box.label) {
+        const [left, top] = box.coord;
+        const { x, y } = toPdfRect(page, [left, top, 0, 0]);
+        const rotate = degrees(page.getRotation().angle);
+        const textWidth = font.widthOfTextAtSize(box.label, FONT_SIZE);
+
+        page.drawRectangle({
+          x,
+          y,
+          width: textWidth,
+          height: FONT_SIZE * 0.75,
+          color: RED,
+          borderColor: RED,
+          borderWidth: 6,
+          rotate,
+        });
+
+        page.drawText(box.label, {
+          x,
+          y,
+          size: FONT_SIZE,
+          font,
+          color: WHITE,
+          rotate,
+        });
+      }
     }
 
     return document.save();
