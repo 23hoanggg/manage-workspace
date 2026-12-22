@@ -7,6 +7,7 @@ service JobService {
   rpc CreateJob(CreateJobRequest) returns (Job);
   rpc GetJob(JobIdRequest) returns (Job);
   rpc GetEditorData(JobIdRequest) returns (EditorData);
+  rpc GetEditorImage(JobIdRequest) returns (EditorImageFile);
   rpc UpdateItem(UpdateItemRequest) returns (EditorItem);
   rpc UpdateJob(UpdateJobRequest) returns (Job);
   rpc DeleteJob(JobIdRequest) returns (DeleteJobResponse);
@@ -22,8 +23,7 @@ service ProductService {
   rpc ListProducts(Empty) returns (ListProductsResponse);
 }
 
-message Empty {
-}
+message Empty {}
 
 message Job {
   string id = 1;
@@ -96,6 +96,11 @@ message EditorData {
   repeated EditorItem items = 2;
 }
 
+message EditorImageFile {
+  bytes data = 1;
+  string content_type = 2;
+}
+
 message UpdateItemRequest {
   string job_id = 1;
   string item_id = 2;
@@ -116,7 +121,7 @@ message ListProductsResponse {
   repeated Product products = 1;
 }
 
-// ===== Sửa / xoá job và kệ (chỉ admin, gateway kiểm tra quyền) =====
+// ===== Sửa / xoá job và kệ =====
 
 message UpdateJobRequest {
   string id = 1;

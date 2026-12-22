@@ -1,8 +1,14 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { status } from '@grpc/grpc-js';
 import { Injectable } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import sharp from 'sharp';
 import type {
   CreateJobRequest,
   DeleteJobResponse,
   EditorData,
+  EditorImageFile,
   EditorItem,
   Job,
   ListJobsResponse,
@@ -12,6 +18,23 @@ import type {
 } from '../../../../proto/generated/image.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { notFound } from '../not-found.js';
+
+const IMAGES_DIR = path.join(
+  process.cwd(),
+  'apps',
+  'image-service',
+  'storage',
+  'images',
+);
+
+function isFileNotFoundError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'ENOENT'
+  );
+}
 
 type JobRow = {
   id: string;
@@ -128,6 +151,59 @@ export class JobsService {
       },
       items: image.items.map(toEditorItem),
     };
+  }
+
+  // Doc va nen anh ke theo jobId (tra storageKey tu DB -> client khong the truyen ten file gay Path Traversal)
+  async getEditorImage(id: string): Promise<EditorImageFile> {
+    const job = await this.prisma.job.findUnique({
+      where: { id },
+      select: {
+        shelves: {
+          orderBy: { createdAt: 'asc' },
+          take: 1,
+          select: {
+            images: {
+              orderBy: { createdAt: 'asc' },
+              take: 1,
+              select: { storageKey: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!job) throw notFound('Job not found');
+
+    const storageKey = job.shelves[0]?.images[0]?.storageKey;
+    if (!storageKey) throw notFound('This job has no image yet');
+
+    // Phong thu tang 2: dam bao storageKey trong DB khong chua ky tu thoat thu muc
+    if (storageKey !== path.basename(storageKey) || storageKey.includes('..')) {
+      throw new RpcException({
+        code: status.INVALID_ARGUMENT,
+        message: 'Invalid image storage key',
+      });
+    }
+
+    const imagePath = path.join(IMAGES_DIR, storageKey);
+
+    try {
+      await fs.access(imagePath);
+      const buffer = await sharp(imagePath)
+        .resize({ width: 1200 })
+        .avif({ quality: 50 })
+        .toBuffer();
+
+      return {
+        data: new Uint8Array(buffer),
+        contentType: 'image/avif',
+      };
+    } catch (error) {
+      if (isFileNotFoundError(error)) {
+        throw notFound('Image file not found');
+      }
+      throw error;
+    }
   }
 
   async updateItem(request: UpdateItemRequest): Promise<EditorItem> {

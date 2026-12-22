@@ -8,9 +8,12 @@ import {
   Param,
   Patch,
   Post,
+  Res,
+  StreamableFile,
 } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import type { Metadata } from '@grpc/grpc-js';
+import type { Response } from 'express';
 import { firstValueFrom } from 'rxjs';
 
 import type { JobServiceClient } from '../../../../proto/generated/image.js';
@@ -51,6 +54,26 @@ export class JobsController implements OnModuleInit {
   @Get(':id/editor')
   getEditorData(@Param('id') id: string, @UserMetadata() metadata: Metadata) {
     return firstValueFrom(this.jobService.getEditorData({ id }, metadata));
+  }
+
+  // Phuc vu anh ke qua Gateway (tu dong duoc AuthGuard toan cuc bao ve -> chan anonymous 401)
+  @Get(':id/editor/image')
+  async getEditorImage(
+    @Param('id') id: string,
+    @UserMetadata() metadata: Metadata,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const file = await firstValueFrom(
+      this.jobService.getEditorImage({ id }, metadata),
+    );
+
+    res.set({
+      'Content-Type': file.contentType,
+      // Dung private de chi trinh duyet cua user da dang nhap duoc cache, cam proxy/CDN cache cong khai
+      'Cache-Control': 'private, max-age=3600',
+    });
+
+    return new StreamableFile(file.data);
   }
 
   // Sửa sản phẩm / kệ (polygon, tên, số kệ): chỉ admin

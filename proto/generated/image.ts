@@ -90,6 +90,11 @@ export interface EditorData {
   items: EditorItem[];
 }
 
+export interface EditorImageFile {
+  data: Uint8Array;
+  contentType: string;
+}
+
 export interface UpdateItemRequest {
   jobId: string;
   itemId: string;
@@ -141,6 +146,8 @@ export interface JobServiceClient {
 
   getEditorData(request: JobIdRequest, metadata?: Metadata): Observable<EditorData>;
 
+  getEditorImage(request: JobIdRequest, metadata?: Metadata): Observable<EditorImageFile>;
+
   updateItem(request: UpdateItemRequest, metadata?: Metadata): Observable<EditorItem>;
 
   updateJob(request: UpdateJobRequest, metadata?: Metadata): Observable<Job>;
@@ -159,6 +166,11 @@ export interface JobServiceController {
   getJob(request: JobIdRequest, metadata?: Metadata): Promise<Job> | Observable<Job> | Job;
 
   getEditorData(request: JobIdRequest, metadata?: Metadata): Promise<EditorData> | Observable<EditorData> | EditorData;
+
+  getEditorImage(
+    request: JobIdRequest,
+    metadata?: Metadata,
+  ): Promise<EditorImageFile> | Observable<EditorImageFile> | EditorImageFile;
 
   updateItem(
     request: UpdateItemRequest,
@@ -180,6 +192,7 @@ export function JobServiceControllerMethods() {
       "createJob",
       "getJob",
       "getEditorData",
+      "getEditorImage",
       "updateItem",
       "updateJob",
       "deleteJob",

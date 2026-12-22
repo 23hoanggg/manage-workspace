@@ -32,6 +32,10 @@ export class JobsController implements JobServiceController {
     return this.jobsService.getEditorData(request.id);
   }
 
+  getEditorImage(request: JobIdRequest) {
+    return this.jobsService.getEditorImage(request.id);
+  }
+
   updateItem(request: UpdateItemRequest) {
     return this.jobsService.updateItem(request);
   }

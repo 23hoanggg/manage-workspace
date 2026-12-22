@@ -147,8 +147,6 @@ export interface PdfServiceClient {
 
   saveAddedBoxes(request: SaveAddedBoxesRequest, metadata?: Metadata): Observable<Empty>;
 
-  /** tai pdf da ve box */
-
   exportAnnotatedPdf(request: GetConversionRequest, metadata?: Metadata): Observable<PageImageUrl>;
 }
 
@@ -178,8 +176,6 @@ export interface PdfServiceController {
   updateDetail(request: UpdateDetailRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
 
   saveAddedBoxes(request: SaveAddedBoxesRequest, metadata?: Metadata): Promise<Empty> | Observable<Empty> | Empty;
-
-  /** tai pdf da ve box */
 
   exportAnnotatedPdf(
     request: GetConversionRequest,
